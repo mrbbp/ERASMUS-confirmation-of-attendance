@@ -36,7 +36,7 @@
               <li id="etablissement-oid" hidden></li>
             </ul>
             <p class="etablissement__usage hint" data-i18n="hostUsage">Saved in this browser. Reused on the certificates.</p>
-              <button type="button" class="etablissement__modifier" id="etablissement-modifier" aria-expanded="false" aria-controls="champ-state-logo champ-host champ-city champ-logo" data-i18n="edit">Edit</button>
+              <button type="button" class="etablissement__modifier" id="etablissement-modifier" aria-expanded="false" aria-controls="champ-state-logo champ-host champ-city champ-host-country champ-logo" data-i18n="edit">Edit</button>
             </header>
           <fieldset class="field" id="champ-state-logo" data-saisie hidden>
             <legend><label for="stateLogo" data-i18n="stateLogo">State logo</label></legend>
@@ -59,6 +59,11 @@
           <p class="field" id="champ-city" data-saisie hidden>
             <label for="city"><span data-i18n="cityLabel">City</span> <abbr data-i18n-title="requiredAbbr" title="required">*</abbr></label>
             <input id="city" name="city" type="text" required autocomplete="address-level2" enterkeyhint="next">
+          </p>
+          <p class="field" id="champ-host-country" data-saisie hidden>
+            <label for="hostCountry"><span data-i18n="hostCountryLabel">Host country</span></label>
+            <input id="hostCountry" name="hostCountry" type="text" maxlength="2" value="FR" autocomplete="off" spellcheck="false" autocapitalize="characters" enterkeyhint="next" aria-describedby="host-country-help">
+            <small id="host-country-help" class="hint" data-i18n="hostCountryHelp">Two-letter ISO code, FR by default.</small>
           </p>
           <fieldset class="field" id="champ-logo" data-saisie hidden>
             <legend><label for="logo"><span data-i18n="institutionLogo">Institution logo</span> <abbr data-i18n-title="requiredAbbr" title="required">*</abbr></label></legend>

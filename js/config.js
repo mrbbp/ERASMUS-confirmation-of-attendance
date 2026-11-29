@@ -1,10 +1,12 @@
 (async () => {
   const { t, isFr: IS_FR, lang: LANG } = window.BipLang;
-  const { DEFAULT_STATE_LOGO, MONTHS_EN, isObject, isV2, asText, safeLogoPath, frEtablissementFrom, normalizeConfig, normalizeEtablissement, renderCertificates, alignBaselines } = window.BipEn;
+  const { DEFAULT_STATE_LOGO, MONTHS_EN, isObject, isV2, asText, safeLogoPath, codePaysReconnu, frEtablissementFrom, normalizeConfig, normalizeEtablissement, renderCertificates, alignBaselines } = window.BipEn;
 
   const LOGO_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/svg+xml"]);
   const BIP_KEY = "bip-nom";
   const ETAB_KEY = "bip-etablissement";
+  const DRAFT_KEY = "bip-brouillon";
+  const DRAFT_DELAY = 400;
   const ORDRE_KEY = "bip-ordre-langues";
   const LISTE_HELP_LU_KEY = "bip-liste-help-lu";
   const AIDE_VISITE_KEY = "bip-aide-visite";
@@ -13,6 +15,7 @@
   const titleField = document.querySelector("#activity-title");
   const hostField = document.querySelector("#host");
   const cityField = document.querySelector("#city");
+  const hostCountryField = document.querySelector("#hostCountry");
   const logoField = document.querySelector("#logo");
   const stateLogoField = document.querySelector("#stateLogo");
   const legalField = document.querySelector("#legalRepresentative");
@@ -138,8 +141,6 @@
     etablissementModifier.setAttribute("aria-label", t("close"));
   }
 
-  let generateReady = false;
-
   function formatDateEn(iso) {
     if (!iso) {
       return null;
@@ -204,7 +205,7 @@
         teacher = true;
         continue;
       }
-      if (heading === "students") {
+      if (!line.includes(",") && /(?<![a-z0-9])(?:students?|étudiants?|etudiants?)(?![a-z0-9])/i.test(heading)) {
         teacher = false;
         continue;
       }
@@ -470,6 +471,58 @@
     }
   }
 
+  let brouillonMinuteur = 0;
+
+  function lireBrouillon() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) {
+        return null;
+      }
+      const parsed = JSON.parse(raw);
+      return isObject(parsed) ? parsed : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function ecrireBrouillon() {
+    window.clearTimeout(brouillonMinuteur);
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        liste: listeField.value,
+        startDate: dateDebut.value,
+        endDate: dateFin.value,
+        virtualDate: dateVirtuelle.value,
+        format: form.format.checked,
+        ectsZero: form.ectsZero.checked,
+        updatedAt: new Date().toISOString(),
+      }));
+    } catch (error) {
+      // ignore
+    }
+  }
+
+  function planifierBrouillon() {
+    window.clearTimeout(brouillonMinuteur);
+    brouillonMinuteur = window.setTimeout(ecrireBrouillon, DRAFT_DELAY);
+  }
+
+  function restaurerBrouillon() {
+    const brouillon = lireBrouillon();
+    if (!brouillon) {
+      return;
+    }
+
+    dateDebut.value = asText(brouillon.startDate);
+    dateFin.value = asText(brouillon.endDate);
+    dateVirtuelle.value = asText(brouillon.virtualDate);
+    form.format.checked = brouillon.format === true;
+    form.format.dispatchEvent(new Event("change"));
+    form.ectsZero.checked = brouillon.ectsZero === true;
+    listeField.value = asText(brouillon.liste);
+  }
+
   function ouvrirListeAide() {
     if (listeAide) {
       listeAide.open = true;
@@ -632,6 +685,7 @@
       virtualDate: formatDateEn(dateVirtuelle.value),
       host: hostField.value.trim(),
       city: cityField.value.trim(),
+      hostCountry: asText(hostCountryField?.value).toUpperCase() || "FR",
       logo: logoField.value.trim(),
       stateLogo: safeLogoPath(stateLogoField.value, DEFAULT_STATE_LOGO),
       participants: trierPersonnes(collectPersonnes()),
@@ -715,6 +769,10 @@
     const signataireDeja = Boolean(legalField?.value.trim());
     remplirSiVide(hostField, data.host);
     remplirSiVide(cityField, data.city);
+    const paysHoteJson = asText(data.hostCountry).toUpperCase();
+    if (hostCountryField && paysHoteJson) {
+      hostCountryField.value = paysHoteJson;
+    }
     remplirSiVide(logoField, data.logo);
     if (!stateLogoField.value.trim()) {
       stateLogoField.value = data.stateLogo || DEFAULT_STATE_LOGO;
@@ -759,7 +817,7 @@
 
     const json = file.type === "application/json" || /\.json$/i.test(file.name);
     const texte = file.type === "text/plain" || /\.txt$/i.test(file.name);
-      if (!json && !texte) {
+    if (!json && !texte) {
       markValidity(listeField, t("dropTxtOrJson"));
       listeField.reportValidity();
       ouvrirListeAide();
@@ -940,6 +998,7 @@
         version: "v2",
         host: hostField.value.trim(),
         city: cityField.value.trim(),
+        hostCountry: asText(hostCountryField?.value).toUpperCase() || "FR",
         logo: logoField.value.trim(),
         stateLogo: safeLogoPath(stateLogoField.value, DEFAULT_STATE_LOGO),
       };
@@ -1023,13 +1082,18 @@
     // ignore
   }
   if (reset) {
-    localStorage.removeItem(ETAB_KEY);
-    localStorage.removeItem(BIP_KEY);
-    localStorage.removeItem(LISTE_HELP_LU_KEY);
-    localStorage.removeItem(AIDE_VISITE_KEY);
-    const url = new URL(window.location.href);
-    url.searchParams.delete("reset");
-    history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    try {
+      localStorage.removeItem(ETAB_KEY);
+      localStorage.removeItem(BIP_KEY);
+      localStorage.removeItem(LISTE_HELP_LU_KEY);
+      localStorage.removeItem(AIDE_VISITE_KEY);
+      localStorage.removeItem(DRAFT_KEY);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("reset");
+      history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    } catch (error) {
+      // ignore
+    }
   }
 
   try {
@@ -1038,6 +1102,9 @@
       const etab = normalizeEtablissement(stocke);
       hostField.value = etab.host;
       cityField.value = etab.city || "";
+      if (hostCountryField) {
+        hostCountryField.value = etab.hostCountry || "FR";
+      }
       logoField.value = etab.logo;
       stateLogoField.value = etab.stateLogo;
       if (legalField) {
@@ -1081,6 +1148,9 @@
   }
 
   const champsEtablissementSaisie = [hostField, cityField, logoField, stateLogoField];
+  if (hostCountryField) {
+    champsEtablissementSaisie.push(hostCountryField);
+  }
   if (IS_FR) {
     champsEtablissementSaisie.push(legalField, titreFrField, titreEnField, codeErasmusField, oidField);
   }
@@ -1172,7 +1242,6 @@
     validatePersonnes();
 
     if (!form.reportValidity()) {
-      generateReady = false;
       afficherConfigure();
       focusInvalid();
       return;
@@ -1180,16 +1249,24 @@
 
     vueGenerer.disabled = true;
     const data = buildPayload();
+    const paysInconnus = [...new Set(
+      data.participants
+        .map((personne) => personne.country)
+        .filter((country) => country && !codePaysReconnu(country))
+        .map((country) => country.toUpperCase()),
+    )];
     const filename = configFilename(data.title, new Date());
     await remettreJson(`${JSON.stringify(data, null, 2)}\n`, filename);
     renderCertificates(certificats, data);
-    generateReady = true;
     afficherGenerate();
     statut.textContent = t("generated", {
       count: data.participants.length,
       plural: data.participants.length > 1 ? "s" : "",
       title: data.title,
     });
+    if (paysInconnus.length) {
+      statut.textContent += " " + t("unknownCountry", { countries: paysInconnus.join(", ") });
+    }
     vueGenerer.disabled = false;
   }
 
@@ -1243,6 +1320,21 @@
       }
     });
   }
+
+  // Brouillon : sauvegarde différée de la liste et des réglages, restauration avant le rendu final.
+  listeField.addEventListener("input", planifierBrouillon);
+  dateDebut.addEventListener("change", planifierBrouillon);
+  dateFin.addEventListener("change", planifierBrouillon);
+  dateVirtuelle.addEventListener("change", planifierBrouillon);
+  form.format.addEventListener("change", planifierBrouillon);
+  form.ectsZero.addEventListener("change", planifierBrouillon);
+  window.addEventListener("pagehide", ecrireBrouillon);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      ecrireBrouillon();
+    }
+  });
+  restaurerBrouillon();
 
   appliquerAides(reset);
   renderPersonnes(parseListe(listeField.value));

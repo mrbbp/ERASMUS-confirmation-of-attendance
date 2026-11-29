@@ -6,79 +6,9 @@
   const TITRE_EN_DEFAUT = "legal representative";
   const TITRE_FR_DEFAUT = "le responsable légal";
 
-  const PAYS_EN = {
-    AT: "Austria",
-    BE: "Belgium",
-    BG: "Bulgaria",
-    HR: "Croatia",
-    CY: "Cyprus",
-    CZ: "Czechia",
-    DK: "Denmark",
-    EE: "Estonia",
-    FI: "Finland",
-    FR: "France",
-    DE: "Germany",
-    GR: "Greece",
-    EL: "Greece",
-    HU: "Hungary",
-    IE: "Ireland",
-    IT: "Italy",
-    LV: "Latvia",
-    LT: "Lithuania",
-    LU: "Luxembourg",
-    MT: "Malta",
-    NL: "Netherlands",
-    PL: "Poland",
-    PT: "Portugal",
-    RO: "Romania",
-    SK: "Slovakia",
-    SI: "Slovenia",
-    ES: "Spain",
-    SE: "Sweden",
-    IS: "Iceland",
-    LI: "Liechtenstein",
-    NO: "Norway",
-    MK: "North Macedonia",
-    RS: "Serbia",
-    TR: "Türkiye",
-  };
-
-  const PAYS_FR = {
-    AT: "Autriche",
-    BE: "Belgique",
-    BG: "Bulgarie",
-    HR: "Croatie",
-    CY: "Chypre",
-    CZ: "Tchéquie",
-    DK: "Danemark",
-    EE: "Estonie",
-    FI: "Finlande",
-    FR: "France",
-    DE: "Allemagne",
-    GR: "Grèce",
-    EL: "Grèce",
-    HU: "Hongrie",
-    IE: "Irlande",
-    IT: "Italie",
-    LV: "Lettonie",
-    LT: "Lituanie",
-    LU: "Luxembourg",
-    MT: "Malte",
-    NL: "Pays-Bas",
-    PL: "Pologne",
-    PT: "Portugal",
-    RO: "Roumanie",
-    SK: "Slovaquie",
-    SI: "Slovénie",
-    ES: "Espagne",
-    SE: "Suède",
-    IS: "Islande",
-    LI: "Liechtenstein",
-    NO: "Norvège",
-    MK: "Macédoine du Nord",
-    RS: "Serbie",
-    TR: "Turquie",
-  };
+  const ALIAS_PAYS = { EL: "GR" };
+  const LOCALES_PAYS = { fr: "fr-FR", en: "en-GB" };
+  const displayNamesCache = new Map();
 
   const MONTHS_EN = [
     "January",
@@ -150,6 +80,10 @@
     }
     const city = asText(raw.city) || asText(raw.ville);
     return city === "undefined" ? "" : city;
+  }
+
+  function asHostCountry(value) {
+    return asText(value).toUpperCase();
   }
 
   function asDate(value) {
@@ -295,13 +229,69 @@
     return text;
   }
 
+  function displayNamesPays(lang) {
+    const cle = lang === "fr" ? "fr" : "en";
+    if (!displayNamesCache.has(cle)) {
+      let instance = null;
+      try {
+        instance = new Intl.DisplayNames([LOCALES_PAYS[cle]], { type: "region" });
+      } catch {
+        instance = null;
+      }
+      displayNamesCache.set(cle, instance);
+    }
+    return displayNamesCache.get(cle);
+  }
+
+  function codePays(code) {
+    const text = asText(code).toUpperCase();
+    return ALIAS_PAYS[text] || text;
+  }
+
   function paysNom(code, lang) {
-    if (!code) {
+    const brut = asText(code);
+    if (!brut) {
       return "";
     }
 
-    const table = lang === "fr" ? PAYS_FR : PAYS_EN;
-    return table[code.toUpperCase()] || "";
+    const codeRegion = codePays(brut);
+    const instance = displayNamesPays(lang);
+    if (instance && /^[A-Z]{2}$/.test(codeRegion)) {
+      try {
+        const nom = instance.of(codeRegion);
+        if (nom && nom !== codeRegion) {
+          return nom;
+        }
+      } catch {
+        // code inconnu : on garde le code brut
+      }
+    }
+
+    return brut;
+  }
+
+  function codePaysReconnu(code) {
+    const brut = asText(code);
+    if (!brut) {
+      return true;
+    }
+
+    const codeRegion = codePays(brut);
+    if (!/^[A-Z]{2}$/.test(codeRegion)) {
+      return false;
+    }
+
+    const instance = displayNamesPays("en");
+    if (!instance) {
+      return true;
+    }
+
+    try {
+      const nom = instance.of(codeRegion);
+      return Boolean(nom) && nom !== codeRegion;
+    } catch {
+      return false;
+    }
   }
 
   function fill(node, selector, text) {
@@ -432,10 +422,8 @@
     fill(article, ".acheve", "suivie avec succès");
     fill(article, ".virtuelle-avant", "La composante virtuelle a eu lieu le ");
     const city = asText(data.city);
-    fill(article, ".lieu-apres", city ? `, ${city}, France` : ", France");
-    const zones = article.querySelectorAll(".zone");
-    zones[0]?.setAttribute("aria-label", "Cachet de l’établissement");
-    zones[1]?.setAttribute("aria-label", "Signature");
+    const pays = paysNom(data.hostCountry || "FR", "fr");
+    fill(article, ".lieu-apres", city ? `, ${city}, ${pays}` : `, ${pays}`);
     const etat = article.querySelector(".logo-etat");
     if (etat) {
       etat.alt = "République française";
@@ -543,6 +531,7 @@
       virtualDate: asDate(raw.virtualDate) || asDate(raw.dateVirtuelle),
       host: asText(raw.host) || asText(raw.lycee),
       city: asCity(raw),
+      hostCountry: asHostCountry(raw.hostCountry),
       logo: safeLogoPath(raw.logo || raw.logoLycee, DEFAULT_HOST_LOGO),
       stateLogo: safeLogoPath(raw.stateLogo, DEFAULT_STATE_LOGO),
       ...frEtablissementFrom(raw),
@@ -560,6 +549,7 @@
         version: "v2",
         host: "",
         city: "",
+        hostCountry: "FR",
         logo: "",
         stateLogo: DEFAULT_STATE_LOGO,
         ...frEtablissementFrom(null),
@@ -570,6 +560,7 @@
       version: "v2",
       host: asText(raw.host) || asText(raw.lycee),
       city: asCity(raw),
+      hostCountry: asHostCountry(raw.hostCountry),
       logo: asText(raw.logo) || asText(raw.logoLycee),
       stateLogo: safeLogoPath(raw.stateLogo, DEFAULT_STATE_LOGO),
       ...frEtablissementFrom(raw),
@@ -618,8 +609,9 @@
     fill(article, ".bip", data.title);
     fillAll(article, ".etablissement", data.host);
     if (!francais) {
+      const pays = paysNom(data.hostCountry || "FR", lang);
       fill(article, ".ville-date", data.city ? `, ${data.city}` : "");
-      fill(article, ".lieu-apres", data.city ? `, ${data.city}, France` : ", France");
+      fill(article, ".lieu-apres", data.city ? `, ${data.city}, ${pays}` : `, ${pays}`);
     } else {
       fill(article, ".ville-date", data.city ? `, ${data.city}` : "");
     }
@@ -770,6 +762,8 @@
     isV2,
     asText,
     safeLogoPath,
+    paysNom,
+    codePaysReconnu,
     frEtablissementFrom,
     normalizeConfig,
     normalizeEtablissement,
