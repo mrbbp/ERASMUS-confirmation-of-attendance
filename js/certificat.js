@@ -295,6 +295,12 @@
       blocks.forEach((block) => {
         block.style.marginTop = "0px";
       });
+      // L'ajustement de l'affiliation (demi-ligne après le nom) se rejoue à
+      // chaque passe : son transform est remis à zéro avant la mesure.
+      const affRejouee = article.querySelector(".affiliation");
+      if (affRejouee) {
+        affRejouee.style.transform = "none";
+      }
 
       // Mesure groupée : toutes les sondes d'un article sont posées puis lues en une
       // passe, pour un seul recalcul de mise en page au lieu d'un par bloc.
@@ -330,6 +336,28 @@
       };
       nudge(intro, -1);
       nudge(article.querySelector(".nom"), -1);
+
+      // Une ligne et demie après le nom : ni collée (une ligne : les jambages
+      // du grand nom touchent presque), ni double (deux lignes : trop d'air).
+      // Le nom reste sur la grille ; l'affiliation prend la demi-ligne par un
+      // transform : la mise en page ne bouge pas, la suite reste calée.
+      const aff = article.querySelector(".affiliation");
+      if (nom && prenom && patronyme && aff) {
+        const dernierNom = patronyme.offsetTop > prenom.offsetTop + 1 ? patronyme : nom;
+        const baseDe = (el) => {
+          const probe = document.createElement("span");
+          probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+          el.append(probe);
+          const y = probe.getBoundingClientRect().top;
+          probe.remove();
+          return y;
+        };
+        const ecart = baseDe(aff) - baseDe(dernierNom);
+        const cible = step * 1.5;
+        if (Math.abs(ecart - cible) > 0.5) {
+          aff.style.transform = `translateY(${cible - ecart}px)`;
+        }
+      }
 
       if (!footer) {
         return;
