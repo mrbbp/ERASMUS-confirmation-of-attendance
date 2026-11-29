@@ -1,0 +1,9 @@
+{
+  "name": "bip",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Confirmations de présence Erasmus+ BIP — outil en ligne, sans dépendance runtime.",
+  "scripts": {
+    "test": "node --test tests/noyau.test.js"
+  }
+}
