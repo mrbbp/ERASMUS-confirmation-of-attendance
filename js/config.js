@@ -1,12 +1,13 @@
 (async () => {
   const { t, isFr: IS_FR, lang: LANG } = window.BipLang;
-  const { DEFAULT_STATE_LOGO, MONTHS_EN, isObject, isV2, asText, safeLogoPath, codePaysReconnu, frEtablissementFrom, normalizeConfig, normalizeEtablissement, renderCertificates, alignBaselines } = window.BipEn;
+  const { DEFAULT_STATE_LOGO, MONTHS_EN, isObject, isV2, asText, safeLogoPath, codePaysReconnu, frEtablissementFrom, normalizeConfig, normalizeEtablissement, renderCertificates, alignBaselines, planifierAlignBaselines } = window.BipEn;
 
   const LOGO_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/svg+xml"]);
   const BIP_KEY = "bip-nom";
   const ETAB_KEY = "bip-etablissement";
   const DRAFT_KEY = "bip-brouillon";
   const DRAFT_DELAY = 400;
+  const LISTE_DELAY = 150;
   const ORDRE_KEY = "bip-ordre-langues";
   const LISTE_HELP_LU_KEY = "bip-liste-help-lu";
   const AIDE_VISITE_KEY = "bip-aide-visite";
@@ -733,11 +734,11 @@
     document.body.append(link);
     link.click();
     return new Promise((resolve) => {
-      window.setTimeout(() => {
+      requestAnimationFrame(() => {
         link.remove();
         URL.revokeObjectURL(url);
         resolve();
-      }, 1500);
+      });
     });
   }
 
@@ -846,6 +847,7 @@
       }
 
       applyConfigToForm(data);
+      actualiserPersonnesEnAttente();
       const nombre = data.participants.length;
       statut.textContent = t("reloadedJson", { count: nombre, plural: nombre > 1 ? "s" : "" });
     });
@@ -881,10 +883,30 @@
     }
   });
 
-  listeField.addEventListener("input", () => {
+  let listeMinuteur = 0;
+
+  function actualiserPersonnes() {
     renderPersonnes(parseListe(listeField.value));
     validatePersonnes();
-  });
+  }
+
+  // Debounce : une frappe ne reconstruit plus le tableau, seul le dernier rappel s'exécute.
+  function planifierActualisationPersonnes() {
+    window.clearTimeout(listeMinuteur);
+    listeMinuteur = window.setTimeout(actualiserPersonnes, LISTE_DELAY);
+  }
+
+  // Exécute tout de suite une actualisation encore en attente (génération, dépôt de JSON).
+  function actualiserPersonnesEnAttente() {
+    if (!listeMinuteur) {
+      return;
+    }
+    window.clearTimeout(listeMinuteur);
+    listeMinuteur = 0;
+    actualiserPersonnes();
+  }
+
+  listeField.addEventListener("input", planifierActualisationPersonnes);
 
   listeField.addEventListener("dragover", (event) => {
     event.preventDefault();
@@ -933,20 +955,28 @@
       etablissementOid.hidden = !identifiant;
     }
     if (logo) {
-      etablissementLogo.src = logo;
+      if (etablissementLogo.dataset.path !== logo) {
+        etablissementLogo.dataset.path = logo;
+        etablissementLogo.src = logo;
+      }
       etablissementLogo.alt = host;
       etablissementLogo.hidden = false;
     } else {
       etablissementLogo.removeAttribute("src");
+      delete etablissementLogo.dataset.path;
       etablissementLogo.alt = "";
       etablissementLogo.hidden = true;
     }
     if (stateLogo) {
-      etablissementStateLogo.src = stateLogo;
+      if (etablissementStateLogo.dataset.path !== stateLogo) {
+        etablissementStateLogo.dataset.path = stateLogo;
+        etablissementStateLogo.src = stateLogo;
+      }
       etablissementStateLogo.alt = stateLogo === DEFAULT_STATE_LOGO ? t("frenchRepublic") : t("logoAlt");
       etablissementStateLogo.hidden = false;
     } else {
       etablissementStateLogo.removeAttribute("src");
+      delete etablissementStateLogo.dataset.path;
       etablissementStateLogo.alt = "";
       etablissementStateLogo.hidden = true;
     }
@@ -1069,9 +1099,7 @@
     grille.hidden = false;
     grille.setAttribute("aria-pressed", "true");
     definirVueCourante(false);
-    document.fonts.ready.then(() => {
-      requestAnimationFrame(() => alignBaselines(certificats));
-    });
+    planifierAlignBaselines(certificats);
   }
 
   const reset = new URLSearchParams(window.location.search).has("reset");
@@ -1215,6 +1243,7 @@
   }
 
   async function generer() {
+    actualiserPersonnesEnAttente();
     markValidity(titleField, titleField.value.trim() ? "" : t("enterName"));
     const messagesEtablissement = [
       [hostField, t("enterHost")],

@@ -673,15 +673,6 @@
         }
       }
 
-      const baselineOf = (block) => {
-        const probe = document.createElement("span");
-        probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
-        block.append(probe);
-        const y = probe.getBoundingClientRect().top;
-        probe.remove();
-        return y;
-      };
-
       const shiftToNextLine = (y) => {
         let remainder = (y - origin) % step;
         if (remainder < 0) {
@@ -696,10 +687,26 @@
       blocks.forEach((block) => {
         block.style.marginTop = "0px";
       });
-      blocks.forEach((block) => {
-        const shift = shiftToNextLine(baselineOf(block));
+
+      // Mesure groupée : toutes les sondes d'un article sont posées puis lues en une
+      // passe, pour un seul recalcul de mise en page au lieu d'un par bloc.
+      const probes = blocks.map((block) => {
+        const probe = document.createElement("span");
+        probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+        block.append(probe);
+        return probe;
+      });
+      const baselines = probes.map((probe) => probe.getBoundingClientRect().top);
+      probes.forEach((probe) => probe.remove());
+
+      // En grille CSS les marges ne fusionnent jamais : le décalage déjà appliqué aux
+      // blocs précédents est suivi en mémoire, sans re-mesure intermédiaire.
+      let offset = 0;
+      blocks.forEach((block, index) => {
+        const shift = shiftToNextLine(baselines[index] + offset);
         if (shift) {
           block.style.marginTop = `${shift}rem`;
+          offset += shift * rem;
         }
       });
 
@@ -723,11 +730,55 @@
       if (!anchor) {
         return;
       }
-      const shift = shiftToNextLine(baselineOf(anchor));
+      const probe = document.createElement("span");
+      probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+      anchor.append(probe);
+      const shift = shiftToNextLine(probe.getBoundingClientRect().top);
+      probe.remove();
       if (shift) {
         footer.style.transform = `translateY(${shift}rem)`;
       }
     });
+  }
+
+  let alignementPlanifie = false;
+
+  // Une seule passe d'alignement planifiée à la fois : rendu, affichage de la vue et
+  // retour d'impression passent tous par ici au lieu de doubler les appels.
+  // beforeprint garde l'appel synchrone : l'impression ne peut pas attendre une image.
+  function planifierAlignBaselines(container) {
+    if (alignementPlanifie) {
+      return;
+    }
+    alignementPlanifie = true;
+    document.fonts.ready.then(() => {
+      requestAnimationFrame(() => {
+        alignementPlanifie = false;
+        alignBaselines(container);
+      });
+    });
+  }
+
+  const REDIM_DELAY = 120;
+  const conteneurApercu = document.querySelector("#certificats");
+  let largeurApercu = conteneurApercu ? conteneurApercu.getBoundingClientRect().width : 0;
+  let redimMinuteur = 0;
+
+  // Réalignement quand la fenêtre change de taille, seulement si la largeur du
+  // conteneur change : les marges d'alignBaselines ne font varier que la hauteur,
+  // donc aucun aller-retour en boucle. Chaque passe est débattue par un setTimeout court.
+  if (conteneurApercu && typeof ResizeObserver === "function") {
+    new ResizeObserver(() => {
+      window.clearTimeout(redimMinuteur);
+      redimMinuteur = window.setTimeout(() => {
+        const largeur = conteneurApercu.getBoundingClientRect().width;
+        if (!largeur || largeur === largeurApercu) {
+          return;
+        }
+        largeurApercu = largeur;
+        planifierAlignBaselines(conteneurApercu);
+      }, REDIM_DELAY);
+    }).observe(conteneurApercu);
   }
 
   function renderCertificates(container, data) {
@@ -749,9 +800,7 @@
     document.title = data.title
       ? t("certTitleNamed", { title: data.title })
       : t("certTitle");
-    document.fonts.ready.then(() => {
-      requestAnimationFrame(() => alignBaselines(container));
-    });
+    planifierAlignBaselines(container);
   }
 
   window.BipEn = {
@@ -769,6 +818,7 @@
     normalizeEtablissement,
     renderCertificates,
     alignBaselines,
+    planifierAlignBaselines,
   };
 
   const form = document.querySelector("#json-form");
@@ -857,7 +907,7 @@
   });
 
   window.addEventListener("beforeprint", () => alignBaselines(main));
-  window.addEventListener("afterprint", () => alignBaselines(main));
+  window.addEventListener("afterprint", () => planifierAlignBaselines(main));
 
   grille?.addEventListener("click", () => {
     const visible = document.body.classList.toggle("is-grille");
