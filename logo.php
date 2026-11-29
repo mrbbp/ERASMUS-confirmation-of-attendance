@@ -2,12 +2,19 @@
 declare(strict_types=1);
 
 $name = basename((string) ($_GET["f"] ?? ""));
-$key = hex2bin((string) ($_GET["k"] ?? ""));
+$keyHex = $_GET["k"] ?? "";
 if (
     preg_match("/^[a-f0-9]{32}\\.(png|jpe?g|gif|svg)$/", $name) !== 1
-    || !is_string($key)
-    || strlen($key) !== 32
+    || !is_string($keyHex)
+    || strlen($keyHex) !== 64
+    || !ctype_xdigit($keyHex)
 ) {
+    http_response_code(404);
+    exit;
+}
+
+$key = hex2bin($keyHex);
+if (!is_string($key) || strlen($key) !== 32) {
     http_response_code(404);
     exit;
 }
@@ -44,6 +51,8 @@ $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
 header("Content-Type: " . $types[$ext]);
 header("X-Content-Type-Options: nosniff");
 header("Content-Security-Policy: default-src 'none'; sandbox");
-header("Cache-Control: private, no-store");
+header("Referrer-Policy: no-referrer");
+header("Cross-Origin-Resource-Policy: same-origin");
+header("Cache-Control: private, max-age=86400, immutable");
 header("Content-Length: " . (string) strlen($plain));
 echo $plain;

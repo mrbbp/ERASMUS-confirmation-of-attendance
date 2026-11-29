@@ -1,3 +1,5 @@
 .DS_Store
 upload/*
 !upload/.gitkeep
+!upload/.htaccess
+!upload/index.html
