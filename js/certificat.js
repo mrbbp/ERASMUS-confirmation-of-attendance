@@ -336,11 +336,12 @@
       };
       nudge(intro, -1);
       nudge(article.querySelector(".nom"), -1);
+      nudge(article.querySelector(".participation"), 1);
 
-      // Une ligne et demie après le nom : ni collée (une ligne : les jambages
-      // du grand nom touchent presque), ni double (deux lignes : trop d'air).
-      // Le nom reste sur la grille ; l'affiliation prend la demi-ligne par un
-      // transform : la mise en page ne bouge pas, la suite reste calée.
+      // Deux lignes après le nom, l'affiliation reste SUR la grille : le
+      // transform la descend de la ligne où l'alignement l'a posée, sans
+      // toucher à la mise en page. La ligne « has participated » suit d'un
+      // cran (nudge ci-dessus) pour ne pas se retrouver au même niveau.
       const aff = article.querySelector(".affiliation");
       if (nom && prenom && patronyme && aff) {
         const dernierNom = patronyme.offsetTop > prenom.offsetTop + 1 ? patronyme : nom;
@@ -353,7 +354,7 @@
           return y;
         };
         const ecart = baseDe(aff) - baseDe(dernierNom);
-        const cible = step * 1.5;
+        const cible = step * 2;
         if (Math.abs(ecart - cible) > 0.5) {
           aff.style.transform = `translateY(${cible - ecart}px)`;
         }
