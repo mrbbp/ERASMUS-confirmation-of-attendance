@@ -18,7 +18,7 @@ The HTML is English. A French overlay is applied when the active language is Fre
 2. Otherwise `?lang=en` or `?lang=fr` forces that visit only. Nothing is stored. Other visitors are unchanged.
 3. Otherwise the French interface opens only when the browser language list includes `fr-FR` and no other French region (`fr-BE`, `fr-LU`, `fr-CH`, …). A bare `fr`, `fr-BE`, `fr-LU` and every other language stay English. That international version is the one for French speakers outside France.
 
-`document.documentElement.lang` and the `type="date"` fields follow the active language.
+`document.documentElement.lang` and the `type="date"` fields follow the active language. A small **FR / EN** switch sits in the header: it opens the same page with `?lang=` set, for this visit only.
 
 ## Certificate
 
@@ -32,7 +32,7 @@ The first time, fill in the country logo, host institution, place and its logo. 
 
 Then paste the list of people (students and accompanying teachers), with optional sending institution and country. A table is rebuilt as you type. You can set the role (student / teacher) on each row. Students receive ECTS; teachers are recorded as accompanying, with no credits. An unknown country code is kept and printed as-is; generating then shows a non-blocking warning.
 
-**Configure** and **Generate** switch panels. The button for the current view is grayed and does nothing; the other is the action. The page opens on the form. **Generate** validates, downloads a timestamped JSON (`version`: `v3`, ISO dates), then shows the A4 pages on the same page. **Configure** then brings the form back. **Grid** shows or hides the baseline lines. Printing from that view hides the form and the buttons.
+**Configure** and **Generate** switch panels. The button for the current view is grayed and does nothing; the other is the action. The page opens on the form. **Generate** validates, downloads a timestamped JSON (`version`: `v3`, ISO dates), then shows the A4 pages on the same page; a **Print** button appears next to it. **Configure** then brings the form back. **Grid** shows or hides the baseline lines. Printing from that view hides the form and the buttons. A duplicate (same family and given name) or an unknown country code prints a warning under the buttons, without blocking. **Clear this browser's memory**, in the footer, empties the institution, the title, the draft and the settings after a confirmation.
 
 The list, the dates and the BIP/Workshop and ECTS settings are kept in this browser (`bip-brouillon`) and come back on reload. `config.html?reset` clears this browser’s memory.
 
@@ -42,7 +42,7 @@ On save, the JSON sorts by institution, teachers then students, then by name. Em
 
 ## Certificates (`certificat.html`)
 
-This page only prints a JSON that already exists. It opens on a single field: drop the file, or click the field to choose it. After a valid file, the A4 pages appear underneath and the field hides itself; **Another JSON** brings it back to load a different file. **Grid** remains. Printing hides the field and the button.
+This page only prints a JSON that already exists. It opens on a single field: drop the file, or click the field to choose it. After a valid file, the A4 pages appear underneath and the field hides itself; **Another JSON** brings it back to load a different file, and **Print** opens the print dialog. **Grid** remains. Printing hides the field and the buttons.
 
 The French page follows the JSON: host country `FR`, or `"frCertificate": true` for a host outside France, French interface only. An older JSON without `hostCountry` is treated as a host in France; the French page stays.
 
@@ -83,7 +83,7 @@ Le HTML est en anglais. Une couche française s’applique quand la langue activ
 2. Sinon `?lang=en` ou `?lang=fr` force cette visite seulement. Rien n’est mémorisé. Les autres visiteurs ne changent pas.
 3. Sinon l’interface française s’ouvre seulement si la liste de langues du navigateur contient `fr-FR` et aucune autre région francophone (`fr-BE`, `fr-LU`, `fr-CH`, …). Un `fr` seul, `fr-BE`, `fr-LU` et toute autre langue restent en anglais. Cette version internationale est celle prévue pour les francophones hors de France.
 
-`document.documentElement.lang` et les champs `type="date"` suivent la langue active.
+`document.documentElement.lang` et les champs `type="date"` suivent la langue active. Un petit sélecteur **FR / EN** se trouve dans l’en-tête : il ouvre la même page avec `?lang=`, pour cette visite seulement.
 
 ## Anglais (défaut)
 
@@ -105,7 +105,7 @@ La première fois, renseigner le logo d’État, l’établissement d’accueil,
 
 Coller ensuite la liste des personnes (étudiants et enseignants accompagnateurs), avec établissement d’envoi et pays facultatifs. Un tableau se reconstruit à la saisie. Le rôle (étudiant / enseignant) se règle sur chaque ligne. Les étudiants reçoivent des ECTS ; les enseignants sont enregistrés comme accompagnateurs, sans crédits. Un code pays inconnu est gardé et imprimé tel quel ; la génération affiche alors un avertissement non bloquant.
 
-**Configurer** et **Générer** basculent les panneaux. Le bouton de la vue courante est grisé, inactif ; l’autre est l’action. La page s’ouvre sur le formulaire. **Générer** valide, télécharge un JSON horodaté (`version` : `v3`, dates ISO), puis affiche les pages A4 sur la même page. **Configurer** ramène alors le formulaire. **Grille** montre ou cache les filets de ligne de base. L’impression depuis cette vue masque le formulaire et les boutons.
+**Configurer** et **Générer** basculent les panneaux. Le bouton de la vue courante est grisé, inactif ; l’autre est l’action. La page s’ouvre sur le formulaire. **Générer** valide, télécharge un JSON horodaté (`version` : `v3`, dates ISO), puis affiche les pages A4 sur la même page ; un bouton **Imprimer** apparaît à côté. **Configurer** ramène alors le formulaire. **Grille** montre ou cache les filets de ligne de base. L’impression depuis cette vue masque le formulaire et les boutons. Un doublon (même nom et même prénom) ou un code pays inconnu affiche un avertissement sous les boutons, sans bloquer. **Effacer la mémoire de ce navigateur**, au pied de page, vide l’établissement, le titre, le brouillon et les réglages après confirmation.
 
 La liste, les dates et les réglages BIP/Workshop et ECTS sont gardés dans ce navigateur (`bip-brouillon`) et reviennent au rechargement. `config.html?reset` efface la mémoire de ce navigateur.
 
@@ -115,7 +115,7 @@ On peut déposer une liste `.txt` ou un JSON déjà exporté sur le champ liste.
 
 ## Certificats (`certificat.html`)
 
-Cette page n’imprime qu’un JSON déjà existant. Elle s’ouvre sur un seul champ : déposer le fichier, ou cliquer pour le choisir. Après un fichier valide, les pages A4 apparaissent en dessous et le champ se cache ; **Autre JSON** le ramène pour charger un autre fichier. **Grille** demeure. L’impression masque le champ et le bouton.
+Cette page n’imprime qu’un JSON déjà existant. Elle s’ouvre sur un seul champ : déposer le fichier, ou cliquer pour le choisir. Après un fichier valide, les pages A4 apparaissent en dessous et le champ se cache ; **Autre JSON** le ramène pour charger un autre fichier, et **Imprimer** ouvre le dialogue d’impression. **Grille** demeure. L’impression masque le champ et les boutons.
 
 Le verso suit le JSON : pays d’accueil `FR`, ou `"frCertificate": true` pour un hôte hors de France, interface française seulement. Un ancien JSON sans `hostCountry` est traité comme un hôte en France ; le verso est conservé.
 
