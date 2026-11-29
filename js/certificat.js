@@ -567,8 +567,8 @@
     };
   }
 
-  function renderCertificat(modele, data, personne, lang) {
-    const article = modele.content.firstElementChild.cloneNode(true);
+  function renderCertificat(data, personne, lang) {
+    const article = window.BipModele.creerArticle();
     const logo = article.querySelector(".logo-lycee");
     const stateLogo = article.querySelector(".logo-etat");
     const ects = article.querySelector(".ects");
@@ -782,16 +782,16 @@
   }
 
   function renderCertificates(container, data) {
-    const modele = document.querySelector("#modele-certificat");
-    if (!modele || !container) {
+    // Sans js/modele.js (script absent ou en échec), aucun certificat n'est rendu.
+    if (!container || !window.BipModele?.creerArticle) {
       return;
     }
 
     const fragment = document.createDocumentFragment();
     data.participants.forEach((personne) => {
-      fragment.append(renderCertificat(modele, data, personne, "en"));
+      fragment.append(renderCertificat(data, personne, "en"));
       if (IS_FR) {
-        fragment.append(renderCertificat(modele, data, personne, "fr"));
+        fragment.append(renderCertificat(data, personne, "fr"));
       }
     });
 
