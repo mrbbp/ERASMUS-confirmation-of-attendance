@@ -1511,7 +1511,7 @@ body[data-doc="certificat"] .corps .nom {
   margin: 0;
   font-size: var(--cert-name);
   font-weight: 400;
-  line-height: calc(3 * var(--cert-baseline));
+  line-height: calc(2 * var(--cert-baseline));
 }
 
 body[data-doc="certificat"] .patronyme {

@@ -22,7 +22,7 @@ The HTML is English. A French overlay is applied when the active language is Fre
 
 ## Certificate
 
-One A4 page per person. The English interface never prints a French page, whatever the JSON carries. The foot of the page is a single line: stamp and signature. Typeface: **Source Sans 3**, baseline 1.375 rem (body 1 rem / 1.375 rem, title 2 rem / 2.75 rem, name 3 rem / 4.125 rem). No Erasmus code, no OID, no legal representative on screen or on the page.
+One A4 page per person. The English interface never prints a French page, whatever the JSON carries. The foot of the page is a single line: stamp and signature. Typeface: **Source Sans 3**, baseline 1.375 rem (body 1 rem / 1.375 rem, title 2 rem / 2.75 rem, name 3 rem / 2.75 rem). No Erasmus code, no OID, no legal representative on screen or on the page.
 
 ## Configuration (`config.html`)
 
@@ -87,11 +87,11 @@ Le HTML est en anglais. Une couche française s’applique quand la langue activ
 
 ## Anglais (défaut)
 
-Le certificat est en anglais seulement : une page A4 par personne. Jamais de page française, même si le JSON en demande une. Le pied de page est une seule ligne : stamp and signature. Police : **Source Sans 3**, grille de ligne de base 1,375 rem (labeur 1 rem / 1,375 rem, titre 2 rem / 2,75 rem, nom 3 rem / 4,125 rem). Ni code Erasmus, ni OID, ni responsable légal à l’écran ou sur la page. La langue de l’interface fixe police et grille de tous les A4.
+Le certificat est en anglais seulement : une page A4 par personne. Jamais de page française, même si le JSON en demande une. Le pied de page est une seule ligne : stamp and signature. Police : **Source Sans 3**, grille de ligne de base 1,375 rem (labeur 1 rem / 1,375 rem, titre 2 rem / 2,75 rem, nom 3 rem / 2,75 rem). Ni code Erasmus, ni OID, ni responsable légal à l’écran ou sur la page. La langue de l’interface fixe police et grille de tous les A4.
 
 ## Français
 
-Les mêmes adresses (`index.html`, `config.html`, `certificat.html`). Établissement d’accueil en France : deux pages A4 par personne, recto anglais puis verso français, automatique et obligatoire, sans option. Hors de France : l’anglais seul par défaut ; la case « Page française "pour conformité" », visible alors dans le bloc établissement, ajoute le verso ; cochée, elle écrit `"frCertificate": true` dans le JSON. Le titre du verso est **pour conformité**. Pas de ligne « cachet et signature » sur le verso. Les deux pages utilisent **Marianne** et la grille internat 1,5 rem (labeur 1 rem / 1,5 rem, titre 2 rem / 3 rem, nom 3 rem / 4,5 rem). La ligne « stamp and signature » reste sur le recto anglais seulement. Signataire et codes, s’ils sont remplis, s’impriment sur les deux pages.
+Les mêmes adresses (`index.html`, `config.html`, `certificat.html`). Établissement d’accueil en France : deux pages A4 par personne, recto anglais puis verso français, automatique et obligatoire, sans option. Hors de France : l’anglais seul par défaut ; la case « Page française "pour conformité" », visible alors dans le bloc établissement, ajoute le verso ; cochée, elle écrit `"frCertificate": true` dans le JSON. Le titre du verso est **pour conformité**. Pas de ligne « cachet et signature » sur le verso. Les deux pages utilisent **Marianne** et la grille internat 1,5 rem (labeur 1 rem / 1,5 rem, titre 2 rem / 3 rem, nom 3 rem / 3 rem). La ligne « stamp and signature » reste sur le recto anglais seulement. Signataire et codes, s’ils sont remplis, s’impriment sur les deux pages.
 
 Le bloc établissement ajoute un seul nom de signataire, les fonctions du responsable légal (français avec article, anglais sans), un interrupteur « signature par délégation », et un code Erasmus / OID facultatifs (annexe KA131). Les codes vides sont omis du JSON et de la page. Les codes imprimés sont en italique, comme « stamp and signature ».
 

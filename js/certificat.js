@@ -274,9 +274,10 @@
         patronyme.style.marginTop = "";
         nom.style.marginBottom = "";
         if (patronyme.offsetTop > prenom.offsetTop + 1) {
+          // Nom enroulé sur deux lignes : chaque ligne a sa boîte de deux pas,
+          // l'espacement naturel suffit. Rien à rendre au flux : la suite garde
+          // le même rythme qu'après un nom d'une seule ligne.
           patronyme.style.display = "block";
-          patronyme.style.marginTop = `${-step}px`;
-          nom.style.marginBottom = `${step}px`;
         }
       }
 
