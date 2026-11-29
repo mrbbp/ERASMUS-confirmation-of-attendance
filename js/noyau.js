@@ -222,6 +222,13 @@
     return text;
   }
 
+  // Voyelle initiale : sert aux élisions françaises (de l', à l').
+  // Un nom qui commence par son article (« l'École ») est une consonne ici :
+  // l'article est déjà dans le nom saisi.
+  function voyelleInitiale(texte) {
+    return /^[aeiouéèêëàâäîïôöûü]/i.test(asText(texte));
+  }
+
   function displayNamesPays(lang) {
     const cle = lang === "fr" ? "fr" : "en";
     if (!displayNamesCache.has(cle)) {
@@ -595,6 +602,7 @@
     parsePlainDate,
     todayPlain,
     safeLogoPath,
+    voyelleInitiale,
     paysNom,
     codePaysReconnu,
     titreFrSansArticle,

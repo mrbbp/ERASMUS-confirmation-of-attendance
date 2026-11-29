@@ -95,7 +95,7 @@ Les mêmes adresses (`index.html`, `config.html`, `certificat.html`). Établisse
 
 Le bloc établissement ajoute un seul nom de signataire, les fonctions du responsable légal (français avec article, anglais sans), un interrupteur « signature par délégation », et un code Erasmus / OID facultatifs (annexe KA131). Les codes vides sont omis du JSON et de la page. Les codes imprimés sont en italique, comme « stamp and signature ».
 
-Délégation décochée : `Camille Martin, director of …` / `Camille Martin, directrice du Lycée…`, `directrice de l’École…` devant voyelle. Délégation cochée : `For the director and by delegation, Alex Martin` / `Pour la directrice et par délégation, Alex Martin`. Le nom imprimé est toujours celui du champ signataire.
+Délégation décochée : `Camille Martin, director of …` / `Camille Martin, directrice du Lycée…`. Délégation cochée : `For the director and by delegation, Alex Martin` / `Pour la directrice et par délégation, Alex Martin`. Le nom imprimé est toujours celui du champ signataire. Devant une voyelle, les tournures françaises s’élient : `étudiant·e de l’École…`, `au Lycée` devient `à l’École`, `directrice de l’École…`.
 
 ## Configuration (`config.html`)
 

@@ -19,6 +19,7 @@
     paysNom,
     titreFrSansArticle,
     titreEnAvecThe,
+    voyelleInitiale,
     normalizeConfig,
     versoFrancais,
     isObject,
@@ -70,7 +71,9 @@
 
     if (schoolNode) {
       if (school) {
-        schoolNode.textContent = school;
+        // Élision française : « étudiant·e de l’École » devant voyelle.
+        // La page anglaise ne s'élide pas.
+        schoolNode.textContent = lang === "fr" && voyelleInitiale(school) ? `l’${school}` : school;
       } else {
         schoolNode.remove();
       }
@@ -146,7 +149,7 @@
       // devant consonne. Le anglais « of » se passe de tout cela.
       const liaison = !host
         ? ""
-        : (/^[aeiouéèêëàâäîïôöûü]/i.test(host) ? `de l’${host}` : `du ${host}`);
+        : (voyelleInitiale(host) ? `de l’${host}` : `du ${host}`);
       signataire.textContent = fr("signataireSimple", { nom, titre: titreFrSansArticle(titreFr), liaison });
     } else {
       signataire.textContent = en("signataireSimple", { nom, titre: titreEn, host });
@@ -168,7 +171,8 @@
     article.querySelector(".cachet")?.remove();
     article.querySelector(".corps")?.setAttribute("aria-label", fr("archive"));
     fill(article, ".intro", fr("weConfirm"));
-    fill(article, ".lieu-avant", fr("atFr"));
+    // Élision : « à l’École » devant voyelle, « au Lycée » sinon.
+    fill(article, ".lieu-avant", voyelleInitiale(data.host) ? "à l’" : fr("atFr"));
     fill(article, ".periode-avant", fr("fromFr"));
     fill(article, ".periode-entre", fr("toFr"));
     fill(article, ".ects-avant", fr("ectsAvant"));

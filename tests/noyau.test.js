@@ -148,6 +148,18 @@ test("codePaysReconnu : vide accepté, code inconnu refusé", () => {
 
 // --- Chemins de logo ---
 
+test("voyelleInitiale : accents, casse, article déjà dans le nom", () => {
+  assert.equal(noyau.voyelleInitiale("École"), true);
+  assert.equal(noyau.voyelleInitiale("école"), true);
+  assert.equal(noyau.voyelleInitiale("Académie"), true);
+  assert.equal(noyau.voyelleInitiale("Université"), true);
+  assert.equal(noyau.voyelleInitiale("Lycée"), false);
+  assert.equal(noyau.voyelleInitiale("Haute École"), false);
+  assert.equal(noyau.voyelleInitiale("l'École"), false);
+  assert.equal(noyau.voyelleInitiale(""), false);
+  assert.equal(noyau.voyelleInitiale(null), false);
+});
+
 test("safeLogoPath : relatifs acceptés, échappements refusés", () => {
   assert.equal(noyau.safeLogoPath("medias/logo_breq.svg", "f"), "medias/logo_breq.svg");
   assert.equal(noyau.safeLogoPath("logo.php?f=a&k=b", "f"), "logo.php?f=a&k=b");
