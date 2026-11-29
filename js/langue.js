@@ -162,7 +162,8 @@
     studentOf: "étudiant·e de",
     participatedBip: "a participé au workshop Erasmus+ BIP",
     participatedWorkshop: "a participé au workshop Erasmus+",
-    stamp: "cachet et signature",
+    signataireDelegation: "Pour {titre} et par délégation, {nom}",
+    signataireSimple: "{nom}, {titre} du {host}",
     archive: "pour conformité",
     weConfirm: "Nous confirmons que",
     atFr: "au ",
@@ -282,30 +283,37 @@
     studentOf: "student of",
     participatedBip: "has participated in the Erasmus+ BIP workshop",
     participatedWorkshop: "has participated in the Erasmus+ workshop",
-    stamp: "stamp and signature",
-    archive: "pour conformité",
-    weConfirm: "Nous confirmons que",
-    atFr: "au ",
-    fromFr: "du ",
-    toFr: " au ",
-    ectsAvant: "Le nombre de crédits attribués est de ",
-    ectsEntre: " et la formation a été ",
-    acheve: "suivie avec succès",
-    virtuelleAvant: "La composante virtuelle a eu lieu le ",
+    signataireDelegation: "For {titre} and by delegation, {nom}",
+    signataireSimple: "{nom}, {titre} of {host}",
     codeErasmusLabel: "Erasmus code ",
     oidLabel: "OID ",
   };
 
   const TABLE = IS_FR ? { ...EN, ...FR } : EN;
 
-  function t(key, vars) {
-    let text = TABLE[key] ?? EN[key] ?? key;
+  function traduire(table, key, vars) {
+    let text = table[key] ?? key;
     if (vars) {
       for (const [name, value] of Object.entries(vars)) {
         text = text.replaceAll(`{${name}}`, String(value));
       }
     }
     return text;
+  }
+
+  function t(key, vars) {
+    return traduire(TABLE, key, vars);
+  }
+
+  // Langue imposée, indépendante de l'interface active : le verso « pour
+  // conformité » est toujours français, le recto d'une interface française
+  // reste anglais. Les tables elle-même sont la source des deux.
+  function fr(key, vars) {
+    return traduire(FR, key, vars);
+  }
+
+  function en(key, vars) {
+    return traduire(EN, key, vars);
   }
 
   function applyAttr(el, attr, key) {
@@ -379,5 +387,7 @@
     lang: LANG,
     isFr: IS_FR,
     t,
+    fr,
+    en,
   };
 })();

@@ -92,17 +92,13 @@
 
 :root {
   --ink: #141414;
-  --ink-hover: #000;
   --btn-weight: 650;
   --btn-weight-inactive: 300;
   --muted: #3d3d3a;
   --paper: #f7f7f4;
-  --cyan: #FFF;
   --white: #fff;
-  --yellow: #ffff00;
   --gray: #ecece8;
   --line: rgba(20, 20, 20, 0.18);
-  --gap: 1rem;
 }
 
 *,
@@ -400,17 +396,12 @@ body[data-doc="config"] main {
 }
 
 body[data-doc="config"] header {
-  background-image: none;
   margin-bottom: 1.25rem;
   padding: 0 0 1rem;
 }
 
 body[data-doc="config"] h1,
 body[data-doc="certificat"][data-page="setup"] > header.site h1 {
-  width: auto;
-  aspect-ratio: auto;
-  overflow: visible;
-  height: auto;
   color: var(--ink);
   font-family: "Source Sans 3", sans-serif;
   font-weight: 700;
@@ -1576,9 +1567,7 @@ body[data-doc="certificat"] .codes {
 @media print {
   :root {
     --paper: #fff;
-    --cyan: #000;
     --white: #fff;
-    --yellow: transparent;
     --gray: transparent;
     --muted: #222;
     --line: #000;
@@ -1611,14 +1600,10 @@ body[data-doc="certificat"] .codes {
     margin-inline: 0;
     margin-bottom: 0.7rem;
     padding: 0 0 0.5rem;
-    background-image: none;
   }
 
   h1 {
     color: #000;
-    aspect-ratio: auto;
-    overflow: visible;
-    width: auto;
     font-size: 22pt;
     line-height: 1.05;
   }
@@ -1691,7 +1676,6 @@ body[data-doc="certificat"] .codes {
   }
 
   body[data-doc="certificat"] article {
-    background-image: none;
     width: auto;
     min-height: 265mm;
     padding: 0;

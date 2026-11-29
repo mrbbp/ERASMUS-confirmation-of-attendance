@@ -1,5 +1,5 @@
 (() => {
-  const { t, isFr: IS_FR } = window.BipLang;
+  const { t, isFr: IS_FR, fr, en } = window.BipLang;
   const DROP_HINT = t("dropJson");
   const TITRE_EN_DEFAUT = "legal representative";
   const TITRE_FR_DEFAUT = "le responsable légal";
@@ -59,9 +59,8 @@
   }
 
   function fillAffiliation(article, personne, lang) {
-    const prefix = personne.role === "teacher"
-      ? (lang === "fr" ? "enseignant·e accompagnateur·rice de" : "accompanying teacher of")
-      : (lang === "fr" ? "étudiant·e de" : "student of");
+    const table = lang === "fr" ? fr : en;
+    const prefix = table(personne.role === "teacher" ? "teacherOf" : "studentOf");
     const school = personne.sendingInstitution || "";
     const country = paysNom(personne.country, lang);
     const schoolNode = article.querySelector(".etablissement-envoi");
@@ -100,7 +99,7 @@
 
     if (erasmus) {
       fill(codes, ".code-erasmus", erasmus);
-      fill(codes, ".code-label", lang === "fr" ? "Code Erasmus " : "Erasmus code ");
+      fill(codes, ".code-label", (lang === "fr" ? fr : en)("codeErasmusLabel"));
     } else {
       erasmusLine?.remove();
       br?.remove();
@@ -141,39 +140,39 @@
     if (data.delegation) {
       signataire.classList.add("delegation");
       signataire.textContent = lang === "fr"
-        ? `Pour ${titreFr} et par délégation, ${nom}`
-        : `For ${titreEnAvecThe(titreEn)} and by delegation, ${nom}`;
+        ? fr("signataireDelegation", { titre: titreFr, nom })
+        : en("signataireDelegation", { titre: titreEnAvecThe(titreEn), nom });
     } else if (lang === "fr") {
-      signataire.textContent = `${nom}, ${titreFrSansArticle(titreFr)} du ${host}`;
+      signataire.textContent = fr("signataireSimple", { nom, titre: titreFrSansArticle(titreFr), host });
     } else {
-      signataire.textContent = `${nom}, ${titreEn} of ${host}`;
+      signataire.textContent = en("signataireSimple", { nom, titre: titreEn, host });
     }
 
     fillCodes(article, data, lang);
   }
 
   function applyFrancais(article, data) {
-    fill(article, "h2", "pour conformité");
+    fill(article, "h2", fr("archive"));
     article.querySelector(".cachet")?.remove();
-    article.querySelector(".corps")?.setAttribute("aria-label", "pour conformité");
-    fill(article, ".intro", "Nous confirmons que");
-    fill(article, ".lieu-avant", "au ");
-    fill(article, ".periode-avant", "du ");
-    fill(article, ".periode-entre", " au ");
-    fill(article, ".ects-avant", "Le nombre de crédits attribués est de ");
-    fill(article, ".ects-entre", " et la formation a été ");
-    fill(article, ".acheve", "suivie avec succès");
-    fill(article, ".virtuelle-avant", "La composante virtuelle a eu lieu le ");
+    article.querySelector(".corps")?.setAttribute("aria-label", fr("archive"));
+    fill(article, ".intro", fr("weConfirm"));
+    fill(article, ".lieu-avant", fr("atFr"));
+    fill(article, ".periode-avant", fr("fromFr"));
+    fill(article, ".periode-entre", fr("toFr"));
+    fill(article, ".ects-avant", fr("ectsAvant"));
+    fill(article, ".ects-entre", fr("ectsEntre"));
+    fill(article, ".acheve", fr("acheve"));
+    fill(article, ".virtuelle-avant", fr("virtuelleAvant"));
     const city = asText(data.city);
     const pays = paysNom(data.hostCountry || "FR", "fr");
     fill(article, ".lieu-apres", city ? `, ${city}, ${pays}` : `, ${pays}`);
     const etat = article.querySelector(".logo-etat");
     if (etat) {
-      etat.alt = "République française";
+      etat.alt = fr("frenchRepublic");
     }
     const ue = article.querySelector(".logo-ue");
     if (ue) {
-      ue.alt = "Union européenne";
+      ue.alt = fr("europeanUnion");
     }
   }
 
@@ -195,15 +194,15 @@
 
     if (logo) {
       logo.src = hostLogo;
-      logo.alt = data.host || (francais ? "Établissement d’accueil" : "Host HEI");
+      logo.alt = data.host || (francais ? fr("hostHei") : en("hostHei"));
     }
 
     if (stateLogo) {
       stateLogo.src = republic;
       if (!francais) {
-        stateLogo.alt = republic === DEFAULT_STATE_LOGO ? "French Republic" : "Logo";
+        stateLogo.alt = republic === DEFAULT_STATE_LOGO ? en("frenchRepublic") : en("logoAlt");
       } else if (republic !== DEFAULT_STATE_LOGO) {
-        stateLogo.alt = "Logo";
+        stateLogo.alt = fr("logoAlt");
       }
     }
 
@@ -211,11 +210,8 @@
     fill(article, ".prenom", personne.givenName);
     fill(article, ".patronyme", personne.familyName);
     fillAffiliation(article, personne, lang);
-    fill(article, ".participation", francais
-      ? (data.bip ? "a participé au workshop Erasmus+ BIP" : "a participé au workshop Erasmus+")
-      : (data.bip
-        ? "has participated in the Erasmus+ BIP workshop"
-        : "has participated in the Erasmus+ workshop"));
+    const table = francais ? fr : en;
+    fill(article, ".participation", table(data.bip ? "participatedBip" : "participatedWorkshop"));
     fill(article, ".bip", data.title);
     fillAll(article, ".etablissement", data.host);
     if (!francais) {
@@ -242,7 +238,7 @@
     }
 
     const nom = [personne.givenName, personne.familyName].filter(Boolean).join(" ");
-    const titre = francais ? "pour conformité" : "Confirmation of attendance";
+    const titre = francais ? fr("archive") : "Confirmation of attendance";
     article.setAttribute("aria-label", `${titre} — ${nom}`);
 
     return article;

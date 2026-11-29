@@ -482,7 +482,7 @@
       statut.textContent = t("uploading", { name: file.name });
 
       try {
-        const response = await fetch("upload.php", { method: "POST", body });
+        const response = await fetch(`upload.php?lang=${encodeURIComponent(LANG)}`, { method: "POST", body });
         const payload = await response.json();
         if (!response.ok) {
           throw new Error(payload.error || t("uploadRefused"));
