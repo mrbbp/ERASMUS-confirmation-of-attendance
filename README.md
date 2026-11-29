@@ -42,7 +42,7 @@ On save, the JSON sorts by institution, teachers then students, then by name. Em
 
 ## Certificates (`certificat.html`)
 
-This page only prints a JSON that already exists. It opens on a single field: drop the file, or click the field to choose it. After a valid file, the A4 pages appear underneath; the field stays so you can load another. **Grid** remains. Printing hides the field and the button.
+This page only prints a JSON that already exists. It opens on a single field: drop the file, or click the field to choose it. After a valid file, the A4 pages appear underneath and the field hides itself; **Another JSON** brings it back to load a different file. **Grid** remains. Printing hides the field and the button.
 
 The French page follows the JSON: host country `FR`, or `"frCertificate": true` for a host outside France, French interface only. An older JSON without `hostCountry` is treated as a host in France; the French page stays.
 
@@ -115,7 +115,7 @@ On peut déposer une liste `.txt` ou un JSON déjà exporté sur le champ liste.
 
 ## Certificats (`certificat.html`)
 
-Cette page n’imprime qu’un JSON déjà existant. Elle s’ouvre sur un seul champ : déposer le fichier, ou cliquer pour le choisir. Après un fichier valide, les pages A4 apparaissent en dessous ; le champ reste pour en charger un autre. **Grille** demeure. L’impression masque le champ et le bouton.
+Cette page n’imprime qu’un JSON déjà existant. Elle s’ouvre sur un seul champ : déposer le fichier, ou cliquer pour le choisir. Après un fichier valide, les pages A4 apparaissent en dessous et le champ se cache ; **Autre JSON** le ramène pour charger un autre fichier. **Grille** demeure. L’impression masque le champ et le bouton.
 
 Le verso suit le JSON : pays d’accueil `FR`, ou `"frCertificate": true` pour un hôte hors de France, interface française seulement. Un ancien JSON sans `hostCountry` est traité comme un hôte en France ; le verso est conservé.
 

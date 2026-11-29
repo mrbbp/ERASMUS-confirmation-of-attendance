@@ -391,6 +391,19 @@
     }).observe(conteneurApercu);
   }
 
+  // La zone de dépôt se cache quand des certificats sont affichés ; le bouton
+  // « Autre JSON » la ramène. Sur config.html, aucun des deux n'existe : no-op.
+  function afficherDepotJson(visible) {
+    const formDepot = document.querySelector("#json-form");
+    const boutonAutre = document.querySelector("#autre-json");
+    if (formDepot) {
+      formDepot.hidden = !visible;
+    }
+    if (boutonAutre) {
+      boutonAutre.hidden = visible;
+    }
+  }
+
   function renderCertificates(container, data) {
     // Sans js/modele.js (script absent ou en échec), aucun certificat n'est rendu.
     if (!container || !window.BipModele?.creerArticle) {
@@ -407,6 +420,7 @@
 
     container.replaceChildren(fragment);
     container.hidden = false;
+    afficherDepotJson(false);
     document.title = data.title
       ? t("certTitleNamed", { title: data.title })
       : t("certTitle");
@@ -473,6 +487,7 @@
       } catch (error) {
         const message = error instanceof Error ? error.message : t("unreadableJson");
         setDropMessage(message, true);
+        afficherDepotJson(true);
         main.replaceChildren();
         document.title = t("certTitle");
       }
@@ -485,6 +500,11 @@
 
   jsonFile.addEventListener("change", () => {
     readJsonFile(jsonFile.files?.[0]);
+  });
+
+  const autreJson = document.querySelector("#autre-json");
+  autreJson?.addEventListener("click", () => {
+    afficherDepotJson(true);
   });
 
   form.addEventListener("submit", (event) => {

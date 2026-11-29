@@ -1162,7 +1162,8 @@ body[data-doc="certificat"] .grille[aria-pressed="true"] {
     .aide summary,
     .personnes th button,
     .role:not([aria-pressed="true"]),
-    .grille:not([aria-pressed="true"])
+    .grille:not([aria-pressed="true"]),
+    .autre-json
   ):hover:not(:disabled):not([aria-disabled="true"]) {
     background-color: var(--ink);
     border-color: var(--ink);
@@ -1263,6 +1264,30 @@ body[data-doc="certificat"] .json-drop {
   max-width: 42rem;
   width: 100%;
   margin: 0 auto 1.25rem;
+}
+
+body[data-doc="certificat"] .json-drop[hidden],
+body[data-doc="certificat"] .autre-json[hidden] {
+  display: none;
+}
+
+body[data-doc="certificat"] .autre-json {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin: 0 auto 1.25rem;
+  min-height: 3rem;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--ink);
+  border-radius: 2rem;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: max(1rem, 1em);
+  font-weight: var(--btn-weight);
+  line-height: 1;
+  cursor: pointer;
 }
 
 body[data-doc="certificat"] .json-drop__zone {
@@ -1652,6 +1677,7 @@ body[data-doc="certificat"] .codes {
   body[data-doc="certificat"] .colophon,
   body[data-doc="certificat"] .grille,
   body[data-doc="certificat"] .json-drop,
+  body[data-doc="certificat"] .autre-json,
   body[data-doc="certificat"] > header.site,
   body[data-doc="certificat"] .formulaire,
   body[data-doc="certificat"] .vues {
