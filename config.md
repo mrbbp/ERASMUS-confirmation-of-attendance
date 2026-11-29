@@ -26,8 +26,8 @@ These keys appear in the interface only when the active language is French. Engl
 | `titreEn` | Same function in English, without article (`director`, `headteacher`). Required in French. Empty at print: `legal representative`. |
 | `delegation` | `true` prints “For the … and by delegation, [name]” / “Pour … et par délégation, [name]”. The switch adds no extra field. `false` or absent: `[name], [title] of [host]`. |
 | `frCertificate` | `true` adds the French page when the host country is not `FR`. Written only when the “French page” switch is checked and the host is outside France; absent otherwise. Ignored in the English interface. |
-| `codeErasmus` | Optional, KA131 annex. Printed in italic if filled. Empty: omitted from the JSON and from the page. |
-| `oid` | Same rule as `codeErasmus`. |
+| `codeErasmus` | Optional, KA131 annex. Printed in italic if filled, only for a host in France. Empty: omitted from the JSON and from the page. |
+| `oid` | Same rule as `codeErasmus`, host in France only. |
 
 Neither code is `required`. No validation message asks for them. The host summary shows the signatory’s name, then the code or OID only when filled.
 

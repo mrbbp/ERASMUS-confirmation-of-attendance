@@ -133,7 +133,6 @@
     const titreFr = asText(data.titreFr) || TITRE_FR_DEFAUT;
 
     if (!signataire) {
-      fillCodes(article, data, lang);
       return;
     }
 
@@ -148,7 +147,15 @@
       signataire.textContent = en("signataireSimple", { nom, titre: titreEn, host });
     }
 
-    fillCodes(article, data, lang);
+    // Les codes KA131 (code Erasmus, OID) relèvent de l'agence française :
+    // ils ne s'impriment, sur aucune page, que pour un hôte en France.
+    // Un JSON sans hostCountry est un ancien fichier : hôte en France.
+    const paysHote = asText(data.hostCountry).toUpperCase();
+    if (!paysHote || paysHote === "FR") {
+      fillCodes(article, data, lang);
+    } else {
+      codes?.remove();
+    }
   }
 
   function applyFrancais(article, data) {
