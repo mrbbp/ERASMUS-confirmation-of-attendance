@@ -17,6 +17,8 @@
   const hostField = document.querySelector("#host");
   const cityField = document.querySelector("#city");
   const hostCountryField = document.querySelector("#hostCountry");
+  const champCertificatFr = document.querySelector("#champ-certificat-fr");
+  const frCertificateField = document.querySelector("#frCertificate");
   const logoField = document.querySelector("#logo");
   const stateLogoField = document.querySelector("#stateLogo");
   const legalField = document.querySelector("#legalRepresentative");
@@ -99,6 +101,7 @@
       titreFr: titreFrField.value.trim(),
       titreEn: titreEnField.value.trim(),
       delegation: form.delegation.checked,
+      frCertificate: Boolean(frCertificateField?.checked),
       codeErasmus: codeErasmusField.value.trim(),
       oid: oidField.value.trim(),
     };
@@ -118,6 +121,9 @@
       payload.delegation = true;
     } else if (IS_FR) {
       payload.delegation = false;
+    }
+    if (fr.frCertificate) {
+      payload.frCertificate = true;
     }
     if (fr.codeErasmus) {
       payload.codeErasmus = fr.codeErasmus;
@@ -693,6 +699,9 @@
     };
     if (IS_FR) {
       applyFrToPayload(payload, collectFrEtablissement());
+      if (payload.hostCountry === "FR") {
+        delete payload.frCertificate;
+      }
     }
     return omitEmpty(payload);
   }
@@ -774,6 +783,10 @@
     if (hostCountryField && paysHoteJson) {
       hostCountryField.value = paysHoteJson;
     }
+    if (data.frCertificate === true && frCertificateField) {
+      frCertificateField.checked = true;
+    }
+    majCaseCertificatFr();
     remplirSiVide(logoField, data.logo);
     if (!stateLogoField.value.trim()) {
       stateLogoField.value = data.stateLogo || DEFAULT_STATE_LOGO;
@@ -927,10 +940,25 @@
     for (const champ of etablissementChamps) {
       champ.hidden = !ouvert;
     }
+    majCaseCertificatFr();
   }
 
   function saisieEtablissementFermee() {
     return etablissementChamps.every((champ) => champ.hidden);
+  }
+
+  // La case « Page française » n'existe qu'en interface française, pour un hôte
+  // hors de France, et seulement quand le bloc établissement est ouvert. En
+  // France, la page « pour conformité » est obligatoire : pas de choix.
+  function majCaseCertificatFr() {
+    if (!champCertificatFr) {
+      return;
+    }
+
+    const pays = asText(hostCountryField?.value).toUpperCase();
+    const etranger = Boolean(pays) && pays !== "FR";
+    const saisieOuverte = !saisieEtablissementFermee();
+    champCertificatFr.hidden = !(IS_FR && etranger && saisieOuverte);
   }
 
   function afficherEtablissement() {
@@ -1147,6 +1175,9 @@
       if (form.delegation) {
         form.delegation.checked = etab.delegation;
       }
+      if (frCertificateField) {
+        frCertificateField.checked = etab.frCertificate === true;
+      }
       if (codeErasmusField) {
         codeErasmusField.value = etab.codeErasmus;
       }
@@ -1192,6 +1223,14 @@
     form.delegation.addEventListener("change", () => {
       stockerEtablissement();
     });
+  }
+  if (IS_FR && frCertificateField) {
+    frCertificateField.addEventListener("change", () => {
+      stockerEtablissement();
+    });
+  }
+  if (hostCountryField) {
+    hostCountryField.addEventListener("input", majCaseCertificatFr);
   }
 
   etablissementModifier.addEventListener("click", () => {

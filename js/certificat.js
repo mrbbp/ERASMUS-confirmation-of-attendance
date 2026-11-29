@@ -480,6 +480,7 @@
         titreFr: "",
         titreEn: "",
         delegation: false,
+        frCertificate: false,
         codeErasmus: "",
         oid: "",
       };
@@ -490,6 +491,7 @@
       titreFr: asText(raw.titreFr),
       titreEn: asText(raw.titreEn),
       delegation: raw.delegation === true,
+      frCertificate: raw.frCertificate === true,
       codeErasmus: asText(raw.codeErasmus),
       oid: asText(raw.oid),
     };
@@ -781,6 +783,23 @@
     }).observe(conteneurApercu);
   }
 
+  // Le verso « pour conformité » n'existe qu'en interface française. Obligatoire
+  // pour un hôte en France (loi), facultatif pour un hôte étranger : la case
+  // « Page française » de la configuration écrit alors frCertificate dans le JSON.
+  // Un JSON sans hostCountry est un ancien fichier : hôte en France par défaut.
+  function versoFrancais(data) {
+    if (!IS_FR) {
+      return false;
+    }
+
+    const pays = asText(data.hostCountry).toUpperCase();
+    if (!pays || pays === "FR") {
+      return true;
+    }
+
+    return data.frCertificate === true;
+  }
+
   function renderCertificates(container, data) {
     // Sans js/modele.js (script absent ou en échec), aucun certificat n'est rendu.
     if (!container || !window.BipModele?.creerArticle) {
@@ -790,7 +809,7 @@
     const fragment = document.createDocumentFragment();
     data.participants.forEach((personne) => {
       fragment.append(renderCertificat(data, personne, "en"));
-      if (IS_FR) {
+      if (versoFrancais(data)) {
         fragment.append(renderCertificat(data, personne, "fr"));
       }
     });

@@ -760,6 +760,16 @@ body[data-doc="config"] .delegation:has(input:checked) #delegation-label {
   font-weight: 700;
 }
 
+body[data-doc="config"] .certificat-fr #fr-certificate-label {
+  color: var(--muted);
+  font-weight: var(--btn-weight-inactive);
+}
+
+body[data-doc="config"] .certificat-fr:has(input:checked) #fr-certificate-label {
+  color: var(--ink);
+  font-weight: 700;
+}
+
 body[data-doc="config"] .dates {
   display: grid;
   gap: 1rem;
