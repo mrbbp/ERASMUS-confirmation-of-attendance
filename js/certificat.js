@@ -142,7 +142,12 @@
         ? fr("signataireDelegation", { titre: titreFr, nom })
         : en("signataireDelegation", { titre: titreEnAvecThe(titreEn), nom });
     } else if (lang === "fr") {
-      signataire.textContent = fr("signataireSimple", { nom, titre: titreFrSansArticle(titreFr), host });
+      // Élision française : « de l’École » devant voyelle, « du Lycée »
+      // devant consonne. Le anglais « of » se passe de tout cela.
+      const liaison = !host
+        ? ""
+        : (/^[aeiouéèêëàâäîïôöûü]/i.test(host) ? `de l’${host}` : `du ${host}`);
+      signataire.textContent = fr("signataireSimple", { nom, titre: titreFrSansArticle(titreFr), liaison });
     } else {
       signataire.textContent = en("signataireSimple", { nom, titre: titreEn, host });
     }

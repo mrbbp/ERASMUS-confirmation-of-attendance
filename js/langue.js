@@ -169,7 +169,7 @@
     participatedBip: "a participé au workshop Erasmus+ BIP",
     participatedWorkshop: "a participé au workshop Erasmus+",
     signataireDelegation: "Pour {titre} et par délégation, {nom}",
-    signataireSimple: "{nom}, {titre} du {host}",
+    signataireSimple: "{nom}, {titre} {liaison}",
     archive: "pour conformité",
     weConfirm: "Nous confirmons que",
     atFr: "au ",
