@@ -250,14 +250,15 @@
       return;
     }
 
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    if (!rem) {
-      return;
-    }
-
     articles.forEach((article) => {
       const articleStyle = getComputedStyle(article);
-      const step = parseFloat(articleStyle.lineHeight);
+      // Pas de grille mesuré en pixels réels : l'aperçu réduit (zoom CSS) est
+      // inclus dans les rects, pas dans les valeurs calculées.
+      const sondePas = document.createElement("span");
+      sondePas.style.cssText = `display:block;width:0;height:${articleStyle.lineHeight}`;
+      article.append(sondePas);
+      const step = sondePas.getBoundingClientRect().height;
+      sondePas.remove();
       if (!step) {
         return;
       }
@@ -274,8 +275,8 @@
         nom.style.marginBottom = "";
         if (patronyme.offsetTop > prenom.offsetTop + 1) {
           patronyme.style.display = "block";
-          patronyme.style.marginTop = `${-step / rem}rem`;
-          nom.style.marginBottom = `${step / rem}rem`;
+          patronyme.style.marginTop = `${-step}px`;
+          nom.style.marginBottom = `${step}px`;
         }
       }
 
@@ -287,7 +288,7 @@
         if (Math.min(remainder, step - remainder) <= 0.75) {
           return 0;
         }
-        return (step - remainder) / rem;
+        return step - remainder;
       };
 
       blocks.forEach((block) => {
@@ -307,12 +308,13 @@
 
       // En grille CSS les marges ne fusionnent jamais : le décalage déjà appliqué aux
       // blocs précédents est suivi en mémoire, sans re-mesure intermédiaire.
+      // Tout est en pixels réels pour rester juste sous un zoom d'aperçu.
       let offset = 0;
       blocks.forEach((block, index) => {
         const shift = shiftToNextLine(baselines[index] + offset);
         if (shift) {
-          block.style.marginTop = `${shift}rem`;
-          offset += shift * rem;
+          block.style.marginTop = `${shift}px`;
+          offset += shift;
         }
       });
 
@@ -323,7 +325,7 @@
           return;
         }
         const current = parseFloat(block.style.marginTop) || 0;
-        block.style.marginTop = `${current + steps * step / rem}rem`;
+        block.style.marginTop = `${current + steps * step}px`;
       };
       nudge(intro, -1);
       nudge(article.querySelector(".nom"), -1);
@@ -342,7 +344,7 @@
       const shift = shiftToNextLine(probe.getBoundingClientRect().top);
       probe.remove();
       if (shift) {
-        footer.style.transform = `translateY(${shift}rem)`;
+        footer.style.transform = `translateY(${shift}px)`;
       }
     });
   }
@@ -387,16 +389,17 @@
     }).observe(conteneurApercu);
   }
 
-  // La zone de dépôt se cache quand des certificats sont affichés ; le bouton
-  // « Autre JSON » la ramène. Sur config.html, aucun des deux n'existe : no-op.
+  // La zone de dépôt se cache quand des certificats sont affichés ; la barre
+  // « Autre JSON / Imprimer » la ramène. Sur config.html, rien de tout cela
+  // n'existe : no-op.
   function afficherDepotJson(visible) {
     const formDepot = document.querySelector("#json-form");
-    const boutonAutre = document.querySelector("#autre-json");
+    const outils = document.querySelector("#outils-certificats");
     if (formDepot) {
       formDepot.hidden = !visible;
     }
-    if (boutonAutre) {
-      boutonAutre.hidden = visible;
+    if (outils) {
+      outils.hidden = visible;
     }
   }
 
@@ -501,6 +504,10 @@
   const autreJson = document.querySelector("#autre-json");
   autreJson?.addEventListener("click", () => {
     afficherDepotJson(true);
+  });
+
+  document.querySelector("#imprimer")?.addEventListener("click", () => {
+    window.print();
   });
 
   form.addEventListener("submit", (event) => {

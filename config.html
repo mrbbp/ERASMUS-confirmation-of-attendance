@@ -17,6 +17,10 @@
     <header class="site">
       <h1 id="config-title" data-i18n="configTitle">Certificate setup</h1>
       <p class="lede"><span data-i18n="configLedeBefore">Downloads a timestamped JSON file</span> <code>BIP-activity-name-config-date.json</code> <span data-i18n="configLedeAfter">for confirmations of attendance.</span></p>
+      <nav class="langues" data-i18n-aria-label="langueNav" aria-label="Interface language">
+        <a href="?lang=fr">FR</a>
+        <a href="?lang=en">EN</a>
+      </nav>
     </header>
 
     <button type="button" class="grille" id="grille" hidden aria-pressed="true">
@@ -199,6 +203,7 @@
       <p class="vues">
         <button type="button" id="vue-configurer" aria-pressed="true" aria-disabled="true" aria-controls="config-form" data-i18n="configure">Configure</button>
         <button type="submit" id="vue-generer" form="config-form" aria-pressed="false" aria-controls="certificats" data-i18n="generate">Generate</button>
+        <button type="button" id="vue-imprimer" hidden data-i18n="print">Print</button>
         <output class="status" id="statut" aria-live="polite"></output>
       </p>
 
@@ -206,6 +211,7 @@
     </main>
     <footer class="colophon">
       <p>vibecoded by <a href="mailto:ecb@dnmd.lv">écb</a> + Grok on cursorai</p>
+      <p><button type="button" class="colophon__reset" id="reset-memoire" data-i18n="resetMemory">Clear this browser's memory</button></p>
     </footer>
   </body>
 </html>

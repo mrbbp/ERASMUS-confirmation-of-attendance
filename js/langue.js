@@ -135,6 +135,12 @@
     fileSaved: "{name} enregistré : {path}",
     uploadFailed: "Envoi impossible.",
     dropTxtOrJson: "Déposez un fichier .txt ou un JSON de configuration.",
+    anotherJson: "Autre JSON",
+    print: "Imprimer",
+    resetMemory: "Effacer la mémoire de ce navigateur",
+    resetConfirm: "Effacer l’établissement, le titre, le brouillon et les réglages enregistrés dans ce navigateur ?",
+    duplicates: "Doublons dans la liste : {names}.",
+    langueNav: "Langue de l’interface",
     unreadableJson: "JSON illisible.",
     reloadedJson: "{count} personne{plural} rechargée{plural} depuis le JSON.",
     fileUnreadable: "Lecture du fichier impossible.",
@@ -256,6 +262,12 @@
     fileSaved: "{name} saved: {path}",
     uploadFailed: "Upload failed.",
     dropTxtOrJson: "Drop a .txt file or a configuration JSON.",
+    anotherJson: "Another JSON",
+    print: "Print",
+    resetMemory: "Clear this browser's memory",
+    resetConfirm: "Clear the institution, the title, the draft and the settings saved in this browser?",
+    duplicates: "Duplicates in the list: {names}.",
+    langueNav: "Interface language",
     unreadableJson: "Unreadable JSON.",
     reloadedJson: "{count} person{plural} reloaded from the JSON.",
     fileUnreadable: "The file could not be read.",
@@ -366,6 +378,15 @@
 
     document.querySelectorAll('input[type="date"]').forEach((champ) => {
       champ.lang = LANG;
+    });
+
+    // Sélecteur de langue : la page active est marquée, l'autre est le lien.
+    document.querySelectorAll(".langues a").forEach((lien) => {
+      if (new URL(lien.href).searchParams.get("lang") === LANG) {
+        lien.setAttribute("aria-current", "true");
+      } else {
+        lien.removeAttribute("aria-current");
+      }
     });
 
     document.querySelectorAll("[data-lang='fr']").forEach((el) => {

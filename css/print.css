@@ -194,6 +194,56 @@ header {
   font-weight: 600;
 }
 
+/* Sélecteur de langue : la page active est marquée, l'autre est le lien. */
+.langues {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0.55rem 0 0;
+}
+
+.langues a {
+  padding: 0.1rem 0.55rem;
+  border-radius: 1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: var(--btn-weight);
+  text-decoration: none;
+}
+
+.langues a:hover {
+  color: var(--ink);
+}
+
+.langues a[aria-current="true"] {
+  background: var(--ink);
+  color: var(--white);
+}
+
+/* certificat.html n'a pas d'en-tête : le sélecteur flotte en haut à gauche. */
+.langues--flottant {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 3;
+  margin: 0;
+}
+
+.vues button[hidden] {
+  display: none;
+}
+
+.colophon button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
 a { text-decoration: underline;
   text-decoration-style: wavy;
 }
@@ -1154,7 +1204,7 @@ body[data-doc="certificat"] .grille[aria-pressed="true"] {
     .personnes th button,
     .role:not([aria-pressed="true"]),
     .grille:not([aria-pressed="true"]),
-    .autre-json
+    .outil
   ):hover:not(:disabled):not([aria-disabled="true"]) {
     background-color: var(--ink);
     border-color: var(--ink);
@@ -1258,16 +1308,24 @@ body[data-doc="certificat"] .json-drop {
 }
 
 body[data-doc="certificat"] .json-drop[hidden],
-body[data-doc="certificat"] .autre-json[hidden] {
+body[data-doc="certificat"] .outils-certificats[hidden],
+body[data-doc="certificat"] .langues[hidden] {
   display: none;
 }
 
-body[data-doc="certificat"] .autre-json {
+body[data-doc="certificat"] .outils-certificats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0 auto 1.25rem;
+}
+
+body[data-doc="certificat"] .outil {
   display: flex;
   align-items: center;
   justify-content: center;
   width: fit-content;
-  margin: 0 auto 1.25rem;
   min-height: 3rem;
   padding: 0.55rem 1.1rem;
   border: 1px solid var(--ink);
@@ -1662,7 +1720,8 @@ body[data-doc="certificat"] .codes {
   body[data-doc="certificat"] .colophon,
   body[data-doc="certificat"] .grille,
   body[data-doc="certificat"] .json-drop,
-  body[data-doc="certificat"] .autre-json,
+  body[data-doc="certificat"] .outils-certificats,
+  body[data-doc="certificat"] .langues,
   body[data-doc="certificat"] > header.site,
   body[data-doc="certificat"] .formulaire,
   body[data-doc="certificat"] .vues {

@@ -65,6 +65,8 @@
   const statut = document.querySelector("#statut");
   const vueConfigurer = document.querySelector("#vue-configurer");
   const vueGenerer = document.querySelector("#vue-generer");
+  const vueImprimer = document.querySelector("#vue-imprimer");
+  const boutonReset = document.querySelector("#reset-memoire");
   const certificats = document.querySelector("#certificats");
   const grille = document.querySelector("#grille");
   const collator = new Intl.Collator(LANG, { numeric: true, sensitivity: "base" });
@@ -968,6 +970,9 @@
     form.removeAttribute("inert");
     certificats.hidden = true;
     grille.hidden = true;
+    if (vueImprimer) {
+      vueImprimer.hidden = true;
+    }
     definirVueCourante(true);
   }
 
@@ -979,6 +984,9 @@
     certificats.hidden = false;
     grille.hidden = false;
     grille.setAttribute("aria-pressed", "true");
+    if (vueImprimer) {
+      vueImprimer.hidden = false;
+    }
     definirVueCourante(false);
     planifierAlignBaselines(certificats);
   }
@@ -1188,6 +1196,21 @@
     if (paysInconnus.length) {
       statut.textContent += " " + t("unknownCountry", { countries: paysInconnus.join(", ") });
     }
+
+    // Doublons : même nom et même prénom, la casse près. Non bloquant.
+    const vus = new Map();
+    const doublons = [];
+    for (const personne of data.participants) {
+      const cle = `${personne.familyName}\u0000${personne.givenName}`.toLocaleLowerCase(localeNom);
+      const nombre = (vus.get(cle) ?? 0) + 1;
+      vus.set(cle, nombre);
+      if (nombre === 2) {
+        doublons.push([personne.givenName, personne.familyName].filter(Boolean).join(" "));
+      }
+    }
+    if (doublons.length) {
+      statut.textContent += " " + t("duplicates", { names: doublons.join(", ") });
+    }
     vueGenerer.disabled = false;
   }
 
@@ -1196,6 +1219,20 @@
       return;
     }
     afficherConfigure();
+  });
+
+  vueImprimer?.addEventListener("click", () => {
+    window.print();
+  });
+
+  boutonReset?.addEventListener("click", () => {
+    if (!window.confirm(t("resetConfirm"))) {
+      return;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.set("reset", "");
+    url.searchParams.set("lang", LANG);
+    window.location.assign(`${url.pathname}${url.search}`);
   });
 
   vueGenerer.addEventListener("click", (event) => {

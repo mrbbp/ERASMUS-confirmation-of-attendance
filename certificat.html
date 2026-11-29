@@ -20,6 +20,11 @@
       <span data-i18n="grid">Grid</span>
     </button>
 
+    <nav class="langues langues--flottant" data-i18n-aria-label="langueNav" aria-label="Interface language">
+      <a href="?lang=fr">FR</a>
+      <a href="?lang=en">EN</a>
+    </nav>
+
     <form class="json-drop" id="json-form" action="#" method="get">
       <label class="json-drop__zone" id="json-drop-zone" for="json-file">
         <span id="json-drop-text" data-i18n="dropJson">Drop a JSON file here, or click to choose one.</span>
@@ -27,7 +32,10 @@
       </label>
     </form>
 
-    <button type="button" class="autre-json" id="autre-json" hidden data-i18n="anotherJson">Another JSON</button>
+    <p class="outils-certificats" id="outils-certificats" hidden>
+      <button type="button" class="outil" id="autre-json" data-i18n="anotherJson">Another JSON</button>
+      <button type="button" class="outil" id="imprimer" data-i18n="print">Print</button>
+    </p>
 
     <main id="certificats"></main>
   </body>
