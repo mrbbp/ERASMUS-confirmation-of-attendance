@@ -1,207 +1,32 @@
 (() => {
   const { t, isFr: IS_FR } = window.BipLang;
-  const DEFAULT_STATE_LOGO = "medias/logo_republique-francaise.svg";
-  const DEFAULT_HOST_LOGO = "medias/logo_breq.svg";
   const DROP_HINT = t("dropJson");
   const TITRE_EN_DEFAUT = "legal representative";
   const TITRE_FR_DEFAUT = "le responsable légal";
 
-  const ALIAS_PAYS = { EL: "GR" };
-  const LOCALES_PAYS = { fr: "fr-FR", en: "en-GB" };
-  const displayNamesCache = new Map();
-
-  const MONTHS_EN = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
-
-  const MONTHS_EN_SHORT = [
-    "Jan.",
-    "Feb.",
-    "Mar.",
-    "Apr.",
-    "May",
-    "June",
-    "July",
-    "Aug.",
-    "Sept.",
-    "Oct.",
-    "Nov.",
-    "Dec.",
-  ];
-
-  const MONTHS_FR_SHORT = [
-    "janv.",
-    "févr.",
-    "mars",
-    "avr.",
-    "mai",
-    "juin",
-    "juil.",
-    "août",
-    "sept.",
-    "oct.",
-    "nov.",
-    "déc.",
-  ];
-
-  const MONTH_INDEX = Object.fromEntries(
-    MONTHS_EN.flatMap((name, index) => {
-      const short = MONTHS_EN_SHORT[index].replace(/\.$/, "").toLowerCase();
-      return [
-        [name.toLowerCase(), index + 1],
-        [short, index + 1],
-        [`${short}.`, index + 1],
-      ];
-    }),
-  );
-
-  function isObject(value) {
-    return value !== null && typeof value === "object" && !Array.isArray(value);
-  }
-
-  function asText(value) {
-    return typeof value === "string" ? value.trim() : "";
-  }
-
-  function asCity(raw) {
-    if (!isObject(raw)) {
-      return "";
-    }
-    const city = asText(raw.city) || asText(raw.ville);
-    return city === "undefined" ? "" : city;
-  }
-
-  function asHostCountry(value) {
-    return asText(value).toUpperCase();
-  }
-
-  function asDate(value) {
-    if (value == null) {
-      return null;
-    }
-
-    const text = asText(value);
-    return text || null;
-  }
-
-  function pad2(value) {
-    return String(value).padStart(2, "0");
-  }
-
-  function ordinalEn(day) {
-    const teen = day % 100;
-    if (teen >= 11 && teen <= 13) {
-      return `${day}th`;
-    }
-
-    switch (day % 10) {
-      case 1:
-        return `${day}st`;
-      case 2:
-        return `${day}nd`;
-      case 3:
-        return `${day}rd`;
-      default:
-        return `${day}th`;
-    }
-  }
-
-  function toIsoDate(plain) {
-    return `${plain.year}-${pad2(plain.month)}-${pad2(plain.day)}`;
-  }
-
-  function formatOrdinalShortEn(plain) {
-    return `${ordinalEn(plain.day)} ${MONTHS_EN_SHORT[plain.month - 1]} ${plain.year}`;
-  }
-
-  function formatShortFr(plain) {
-    const day = plain.day === 1 ? "1er" : String(plain.day);
-    return `${day} ${MONTHS_FR_SHORT[plain.month - 1]} ${plain.year}`;
-  }
-
-  function fromParts(year, month, day) {
-    if (!year || month < 1 || month > 12 || day < 1 || day > 31) {
-      return null;
-    }
-
-    if (globalThis.Temporal?.PlainDate) {
-      try {
-        return Temporal.PlainDate.from({ year, month, day });
-      } catch {
-        return null;
-      }
-    }
-
-    return { year, month, day };
-  }
-
-  function parsePlainDate(value) {
-    const text = asDate(value);
-    if (!text) {
-      return null;
-    }
-
-    if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
-      if (globalThis.Temporal?.PlainDate) {
-        try {
-          return Temporal.PlainDate.from(text);
-        } catch {
-          return null;
-        }
-      }
-
-      const [year, month, day] = text.split("-").map(Number);
-      if (!year || month < 1 || month > 12 || day < 1 || day > 31) {
-        return null;
-      }
-
-      return { year, month, day };
-    }
-
-    const dayFirst = text.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z.]+)\s+(\d{4})$/);
-    if (dayFirst) {
-      return fromParts(
-        Number(dayFirst[3]),
-        MONTH_INDEX[dayFirst[2].toLowerCase()],
-        Number(dayFirst[1]),
-      );
-    }
-
-    const monthFirst = text.match(/^([A-Za-z.]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/);
-    if (monthFirst) {
-      return fromParts(
-        Number(monthFirst[3]),
-        MONTH_INDEX[monthFirst[1].toLowerCase()],
-        Number(monthFirst[2]),
-      );
-    }
-
-    return null;
-  }
-
-  function todayPlain() {
-    if (globalThis.Temporal?.Now?.plainDateISO) {
-      return Temporal.Now.plainDateISO();
-    }
-
-    const now = new Date();
-    return {
-      year: now.getFullYear(),
-      month: now.getMonth() + 1,
-      day: now.getDate(),
-    };
-  }
+  // Fonctions pures du noyau ; les cinq dernières sont réexportées vers
+  // config.js via window.BipEn.
+  const {
+    DEFAULT_STATE_LOGO,
+    DEFAULT_HOST_LOGO,
+    asText,
+    toIsoDate,
+    formatOrdinalShortEn,
+    formatShortFr,
+    parsePlainDate,
+    todayPlain,
+    safeLogoPath,
+    paysNom,
+    titreFrSansArticle,
+    titreEnAvecThe,
+    normalizeConfig,
+    versoFrancais,
+    isObject,
+    isV2,
+    codePaysReconnu,
+    frEtablissementFrom,
+    normalizeEtablissement,
+  } = window.BipNoyau;
 
   function fillTime(node, selector, value, lang) {
     const el = node.querySelector(selector);
@@ -218,80 +43,6 @@
 
     el.removeAttribute("datetime");
     el.textContent = asText(value);
-  }
-
-  function safeLogoPath(path, fallback) {
-    const text = asText(path);
-    if (!text || text.includes("..") || text.startsWith("/") || /^[a-z]+:/i.test(text)) {
-      return fallback;
-    }
-
-    return text;
-  }
-
-  function displayNamesPays(lang) {
-    const cle = lang === "fr" ? "fr" : "en";
-    if (!displayNamesCache.has(cle)) {
-      let instance = null;
-      try {
-        instance = new Intl.DisplayNames([LOCALES_PAYS[cle]], { type: "region" });
-      } catch {
-        instance = null;
-      }
-      displayNamesCache.set(cle, instance);
-    }
-    return displayNamesCache.get(cle);
-  }
-
-  function codePays(code) {
-    const text = asText(code).toUpperCase();
-    return ALIAS_PAYS[text] || text;
-  }
-
-  function paysNom(code, lang) {
-    const brut = asText(code);
-    if (!brut) {
-      return "";
-    }
-
-    const codeRegion = codePays(brut);
-    const instance = displayNamesPays(lang);
-    if (instance && /^[A-Z]{2}$/.test(codeRegion)) {
-      try {
-        const nom = instance.of(codeRegion);
-        if (nom && nom !== codeRegion) {
-          return nom;
-        }
-      } catch {
-        // code inconnu : on garde le code brut
-      }
-    }
-
-    return brut;
-  }
-
-  function codePaysReconnu(code) {
-    const brut = asText(code);
-    if (!brut) {
-      return true;
-    }
-
-    const codeRegion = codePays(brut);
-    if (!/^[A-Z]{2}$/.test(codeRegion)) {
-      return false;
-    }
-
-    const instance = displayNamesPays("en");
-    if (!instance) {
-      return true;
-    }
-
-    try {
-      const nom = instance.of(codeRegion);
-      return Boolean(nom) && nom !== codeRegion;
-    } catch {
-      return false;
-    }
   }
 
   function fill(node, selector, text) {
@@ -333,14 +84,6 @@
         countryNode.remove();
       }
     }
-  }
-
-  function titreFrSansArticle(titre) {
-    return titre.replace(/^(?:l[ea]|l['’])\s+/i, "").replace(/^l['’]/i, "");
-  }
-
-  function titreEnAvecThe(titre) {
-    return /^the\s/i.test(titre) ? titre : `the ${titre}`;
   }
 
   function fillCodes(article, data, lang) {
@@ -432,141 +175,6 @@
     if (ue) {
       ue.alt = "Union européenne";
     }
-  }
-
-  function normalizePersonne(raw) {
-    if (!isObject(raw)) {
-      return null;
-    }
-
-    const familyName = asText(raw.familyName) || asText(raw.nom);
-    if (!familyName) {
-      return null;
-    }
-
-    const role = asText(raw.role);
-    const teacher = role === "teacher" || role === "enseignant";
-
-    return {
-      familyName,
-      givenName: asText(raw.givenName) || asText(raw.prenom),
-      country: asText(raw.country) || asText(raw.pays) || null,
-      sendingInstitution: asText(raw.sendingInstitution) || asText(raw.etablissementEnvoi) || null,
-      role: teacher ? "teacher" : "student",
-    };
-  }
-
-  function asTitle(raw) {
-    if (typeof raw.title === "string") {
-      return raw.title.trim();
-    }
-    if (typeof raw.bip === "string") {
-      return raw.bip.trim();
-    }
-    return "";
-  }
-
-  function asBipMention(raw) {
-    if (typeof raw.bip === "boolean") {
-      return raw.bip;
-    }
-    return raw.mentionBip !== false;
-  }
-
-  function frEtablissementFrom(raw) {
-    if (!isObject(raw)) {
-      return {
-        legalRepresentative: "",
-        titreFr: "",
-        titreEn: "",
-        delegation: false,
-        frCertificate: false,
-        codeErasmus: "",
-        oid: "",
-      };
-    }
-
-    return {
-      legalRepresentative: asText(raw.legalRepresentative) || asText(raw.proviseur),
-      titreFr: asText(raw.titreFr),
-      titreEn: asText(raw.titreEn),
-      delegation: raw.delegation === true,
-      frCertificate: raw.frCertificate === true,
-      codeErasmus: asText(raw.codeErasmus),
-      oid: asText(raw.oid),
-    };
-  }
-
-  function normalizeConfig(raw) {
-    if (!isObject(raw)) {
-      throw new Error(t("invalidJson"));
-    }
-
-    const source = Array.isArray(raw.participants)
-      ? raw.participants
-      : Array.isArray(raw.personnes)
-        ? raw.personnes
-        : null;
-    if (!source) {
-      throw new Error(t("invalidJson"));
-    }
-
-    const participants = source.map(normalizePersonne).filter(Boolean);
-    if (!participants.length) {
-      throw new Error(t("noParticipants"));
-    }
-
-    let ects = null;
-    if (raw.ects === undefined) {
-      ects = 3;
-    } else if (Number(raw.ects) > 0) {
-      ects = Number(raw.ects);
-    }
-
-    return {
-      version: "v2",
-      title: asTitle(raw),
-      ects,
-      bip: asBipMention(raw),
-      startDate: asDate(raw.startDate) || asDate(raw.dateDebut),
-      endDate: asDate(raw.endDate) || asDate(raw.dateFin),
-      virtualDate: asDate(raw.virtualDate) || asDate(raw.dateVirtuelle),
-      host: asText(raw.host) || asText(raw.lycee),
-      city: asCity(raw),
-      hostCountry: asHostCountry(raw.hostCountry),
-      logo: safeLogoPath(raw.logo || raw.logoLycee, DEFAULT_HOST_LOGO),
-      stateLogo: safeLogoPath(raw.stateLogo, DEFAULT_STATE_LOGO),
-      ...frEtablissementFrom(raw),
-      participants,
-    };
-  }
-
-  function isV2(raw) {
-    return isObject(raw) && raw.version === "v2";
-  }
-
-  function normalizeEtablissement(raw) {
-    if (!isObject(raw)) {
-      return {
-        version: "v2",
-        host: "",
-        city: "",
-        hostCountry: "FR",
-        logo: "",
-        stateLogo: DEFAULT_STATE_LOGO,
-        ...frEtablissementFrom(null),
-      };
-    }
-
-    return {
-      version: "v2",
-      host: asText(raw.host) || asText(raw.lycee),
-      city: asCity(raw),
-      hostCountry: asHostCountry(raw.hostCountry),
-      logo: asText(raw.logo) || asText(raw.logoLycee),
-      stateLogo: safeLogoPath(raw.stateLogo, DEFAULT_STATE_LOGO),
-      ...frEtablissementFrom(raw),
-    };
   }
 
   function renderCertificat(data, personne, lang) {
@@ -783,23 +391,6 @@
     }).observe(conteneurApercu);
   }
 
-  // Le verso « pour conformité » n'existe qu'en interface française. Obligatoire
-  // pour un hôte en France (loi), facultatif pour un hôte étranger : la case
-  // « Page française » de la configuration écrit alors frCertificate dans le JSON.
-  // Un JSON sans hostCountry est un ancien fichier : hôte en France par défaut.
-  function versoFrancais(data) {
-    if (!IS_FR) {
-      return false;
-    }
-
-    const pays = asText(data.hostCountry).toUpperCase();
-    if (!pays || pays === "FR") {
-      return true;
-    }
-
-    return data.frCertificate === true;
-  }
-
   function renderCertificates(container, data) {
     // Sans js/modele.js (script absent ou en échec), aucun certificat n'est rendu.
     if (!container || !window.BipModele?.creerArticle) {
@@ -809,7 +400,7 @@
     const fragment = document.createDocumentFragment();
     data.participants.forEach((personne) => {
       fragment.append(renderCertificat(data, personne, "en"));
-      if (versoFrancais(data)) {
+      if (versoFrancais(data, IS_FR)) {
         fragment.append(renderCertificat(data, personne, "fr"));
       }
     });
@@ -825,7 +416,6 @@
   window.BipEn = {
     DEFAULT_STATE_LOGO,
     DEFAULT_HOST_LOGO,
-    MONTHS_EN,
     isObject,
     isV2,
     asText,

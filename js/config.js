@@ -1,6 +1,7 @@
 (async () => {
   const { t, isFr: IS_FR, lang: LANG } = window.BipLang;
-  const { DEFAULT_STATE_LOGO, MONTHS_EN, isObject, isV2, asText, safeLogoPath, codePaysReconnu, frEtablissementFrom, normalizeConfig, normalizeEtablissement, renderCertificates, alignBaselines, planifierAlignBaselines } = window.BipEn;
+  const { DEFAULT_STATE_LOGO, isObject, isV2, asText, safeLogoPath, codePaysReconnu, frEtablissementFrom, normalizeConfig, normalizeEtablissement, renderCertificates, alignBaselines, planifierAlignBaselines } = window.BipEn;
+  const { parseListe, trierPersonnes, omitEmpty, isoFromStoredDate, slugBip } = window.BipNoyau;
 
   const LOGO_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/svg+xml"]);
   const BIP_KEY = "bip-nom";
@@ -80,17 +81,6 @@
     return t("personCount", { count, plural: count > 1 ? "s" : "" });
   }
 
-  function omitEmpty(obj) {
-    const out = {};
-    for (const [key, value] of Object.entries(obj)) {
-      if (value === "" || value === undefined) {
-        continue;
-      }
-      out[key] = value;
-    }
-    return out;
-  }
-
   function collectFrEtablissement() {
     if (!IS_FR) {
       return frEtablissementFrom(null);
@@ -146,98 +136,6 @@
     etablissementModifier.setAttribute("aria-expanded", "true");
     etablissementModifier.textContent = "";
     etablissementModifier.setAttribute("aria-label", t("close"));
-  }
-
-  function formatDateEn(iso) {
-    if (!iso) {
-      return null;
-    }
-
-    if (globalThis.Temporal?.PlainDate) {
-      const plain = Temporal.PlainDate.from(iso);
-      return plain.toLocaleString("en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      });
-    }
-
-    const parts = iso.split("-");
-    if (parts.length !== 3) {
-      return null;
-    }
-
-    const year = Number(parts[0]);
-    const month = Number(parts[1]);
-    const day = Number(parts[2]);
-    if (!year || month < 1 || month > 12 || !day) {
-      return null;
-    }
-
-    return `${day} ${MONTHS_EN[month - 1]} ${year}`;
-  }
-
-  function motEnCapitales(mot) {
-    const lettres = [...mot].filter((caractere) => caractere.toLowerCase() !== caractere.toUpperCase());
-    return lettres.length > 0 && lettres.every((caractere) => caractere === caractere.toUpperCase());
-  }
-
-  function splitNomPrenom(name) {
-    const mots = name.split(/\s+/).filter(Boolean);
-    let coupure = 0;
-    while (coupure < mots.length && motEnCapitales(mots[coupure])) {
-      coupure += 1;
-    }
-    if (coupure === 0) {
-      coupure = 1;
-    }
-    return {
-      familyName: mots.slice(0, coupure).join(" "),
-      givenName: mots.slice(coupure).join(" "),
-    };
-  }
-
-  function parseListe(text) {
-    let teacher = false;
-    const participants = [];
-
-    for (const raw of text.split(/\r?\n/)) {
-      const line = raw.trim();
-      if (!line) {
-        continue;
-      }
-
-      const heading = line.toLowerCase();
-      if (!line.includes(",") && /\b(?:teachers?|enseignant(?:e|es|s)?|professeurs?|profs?)\b/i.test(line)) {
-        teacher = true;
-        continue;
-      }
-      if (!line.includes(",") && /(?<![a-z0-9])(?:students?|étudiants?|etudiants?)(?![a-z0-9])/i.test(heading)) {
-        teacher = false;
-        continue;
-      }
-
-      const firstComma = line.indexOf(",");
-      const name = (firstComma === -1 ? line : line.slice(0, firstComma)).trim();
-      const rest = firstComma === -1 ? "" : line.slice(firstComma + 1).trim();
-      const lastComma = rest.lastIndexOf(",");
-      const sendingInstitution = (lastComma === -1 ? rest : rest.slice(0, lastComma)).trim();
-      const country = lastComma === -1 ? "" : rest.slice(lastComma + 1).trim();
-      const { familyName, givenName } = splitNomPrenom(name);
-      if (!familyName) {
-        continue;
-      }
-
-      participants.push({
-        familyName,
-        givenName,
-        country,
-        sendingInstitution,
-        role: teacher ? "teacher" : "student",
-      });
-    }
-
-    return participants;
   }
 
   function cellValue(input) {
@@ -407,28 +305,6 @@
     if (listeField.value !== texte) {
       listeField.value = texte;
     }
-  }
-
-  function trierPersonnes(participants) {
-    return participants.sort((a, b) => {
-      const ecoleA = a.sendingInstitution || "";
-      const ecoleB = b.sendingInstitution || "";
-      if (Boolean(ecoleA) !== Boolean(ecoleB)) {
-        return ecoleA ? -1 : 1;
-      }
-      const parEcole = collator.compare(ecoleA, ecoleB);
-      if (parEcole) {
-        return parEcole;
-      }
-      if (a.role !== b.role) {
-        return a.role === "teacher" ? -1 : 1;
-      }
-      const parNom = collator.compare(a.familyName, b.familyName);
-      if (parNom) {
-        return parNom;
-      }
-      return collator.compare(a.givenName, b.givenName);
-    });
   }
 
   function collectPersonnes() {
@@ -683,19 +559,19 @@
 
   function buildPayload() {
     const payload = {
-      version: "v2",
+      version: "v3",
       title: titleField.value.trim(),
       ects: form.ectsZero.checked ? null : (form.format.checked ? 1 : 3),
       bip: !form.format.checked,
-      startDate: formatDateEn(dateDebut.value),
-      endDate: formatDateEn(dateFin.value),
-      virtualDate: formatDateEn(dateVirtuelle.value),
+      startDate: dateDebut.value || null,
+      endDate: dateFin.value || null,
+      virtualDate: dateVirtuelle.value || null,
       host: hostField.value.trim(),
       city: cityField.value.trim(),
       hostCountry: asText(hostCountryField?.value).toUpperCase() || "FR",
       logo: logoField.value.trim(),
       stateLogo: safeLogoPath(stateLogoField.value, DEFAULT_STATE_LOGO),
-      participants: trierPersonnes(collectPersonnes()),
+      participants: trierPersonnes(collectPersonnes(), collator),
     };
     if (IS_FR) {
       applyFrToPayload(payload, collectFrEtablissement());
@@ -704,17 +580,6 @@
       }
     }
     return omitEmpty(payload);
-  }
-
-  function slugBip(name) {
-    const slug = name
-      .normalize("NFD")
-      .replace(/\p{M}/gu, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-
-    return slug || "workshop";
   }
 
   function fileStamp(date) {
@@ -749,18 +614,6 @@
         resolve();
       });
     });
-  }
-
-  function isoFromStoredDate(brut) {
-    if (!brut) {
-      return "";
-    }
-    if (/^\d{4}-\d{2}-\d{2}$/.test(brut)) {
-      return brut;
-    }
-    const parties = String(brut).match(/^(\d{1,2}) ([A-Za-z]+) (\d{4})$/);
-    const mois = parties ? MONTHS_EN.findIndex((nom) => nom.toLowerCase() === parties[2].toLowerCase()) : -1;
-    return mois < 0 ? "" : `${parties[3]}-${String(mois + 1).padStart(2, "0")}-${String(parties[1]).padStart(2, "0")}`;
   }
 
   function remplirSiVide(champ, valeur) {
